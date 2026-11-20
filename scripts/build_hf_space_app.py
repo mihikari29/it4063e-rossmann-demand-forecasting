@@ -1052,6 +1052,18 @@ pinned: false
         )
         print("Uploaded model_monitoring_report.html")
 
+    # 4. STL decomposition figures
+    stl_dir = REPOSITORY_ROOT / "reports" / "generated" / "seasonal_decomposition"
+    if stl_dir.exists():
+        for stl_img in sorted(stl_dir.glob("*.png")):
+            api.upload_file(
+                path_or_fileobj=stl_img,
+                path_in_repo=f"static/{stl_img.name}",
+                repo_id=REPO_ID,
+                repo_type="space",
+            )
+            print(f"Uploaded static/{stl_img.name}")
+
     print("\nSUCCESS! Deployment completed successfully.")
     print(f"Public Live Space URL: https://huggingface.co/spaces/{REPO_ID}")
     print("Direct Host URL: https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space")

@@ -59,6 +59,8 @@ mlruns/
 outputs/
 reports/*.html
 reports/*.json
+reports/*.csv
+reports/*.parquet
 reports/generated/
 reports/validation/**
 reports/eda/**
