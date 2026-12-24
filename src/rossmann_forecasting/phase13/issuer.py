@@ -327,15 +327,32 @@ def _model_and_fit_identities(
             "failure_reason": fitted.failure_reason,
         }
     )
-    fit_identity = _identity(
+    fit_identity = _fit_identity(
+        model_identity=model_identity,
+        input_identities=input_identities,
+        fit_row_count=fitted.fit_row_count,
+        actual_tree_count=actual_tree_count,
+    )
+    return model_identity, fit_identity
+
+
+def _fit_identity(
+    *,
+    model_identity: str,
+    input_identities: tuple[tuple[str, str], ...],
+    fit_row_count: int,
+    actual_tree_count: int | None,
+) -> str:
+    """Apply the issuer's canonical identity semantics to existing fit metadata."""
+
+    return _identity(
         {
             "model_identity": model_identity,
             "input_identities": input_identities,
-            "fit_row_count": fitted.fit_row_count,
+            "fit_row_count": fit_row_count,
             "actual_tree_count": actual_tree_count,
         }
     )
-    return model_identity, fit_identity
 
 
 def _records(

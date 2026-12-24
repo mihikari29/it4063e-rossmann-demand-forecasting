@@ -55,6 +55,7 @@ from rossmann_forecasting.phase13.issuer import (
     Phase13IssuanceError,
     RawForecastIssuance,
     TrainingRowCounts,
+    _fit_identity,
     _frozen_recipe,
     _identity,
     _schema_identity,
@@ -120,12 +121,17 @@ def _raw_issuance(
     recipe_identity = _identity(_frozen_recipe())
     schema_identity = _schema_identity()
     model_identity = _sha(f"model-{origin.isoformat()}")
-    fit_identity = _sha(f"fit-{origin.isoformat()}")
     input_identities = (
         ("requested_grid", grid.identity),
         ("training", _sha("training")),
         ("recursive_history", _sha("history")),
         ("future_covariates", _sha(f"covariates-{origin.isoformat()}")),
+    )
+    fit_identity = _fit_identity(
+        model_identity=model_identity,
+        input_identities=input_identities,
+        fit_row_count=1,
+        actual_tree_count=NUM_BOOST_ROUND,
     )
     identity_map = dict(input_identities)
     rows = []
@@ -442,6 +448,41 @@ def test_preserves_every_raw_forecast_status_and_m2_identity() -> None:
     assert result.input_identities == raw.input_identities
 
 
+def test_r08_m3_accepts_valid_clipped_and_unavailable_m2_forecast_states() -> None:
+    raw = _raw_issuance()
+    records = raw.to_frame()
+    selected = records["Store"].eq(1) & records["horizon"].eq(2)
+    records.loc[
+        selected,
+        ["raw_forecast", "unclipped_forecast", "recursive_state_value", "forecast_was_clipped"],
+    ] = [0.0, -5.0, 0.0, True]
+    clipped_raw = replace(raw, _records=records)
+    clipped = Phase13M3Adapter().issue(clipped_raw, _planned_open(), _fixture(clipped_raw))
+    clipped_row = (
+        clipped.to_frame().loc[lambda frame: frame["Store"].eq(1) & frame["horizon"].eq(2)].iloc[0]
+    )
+    assert clipped_row["raw_forecast"] == 0.0
+    assert bool(clipped_row["forecast_was_clipped"])
+    assert bool(clipped_row["raw_interval_available"])
+
+    unavailable_raw = _raw_issuance(unavailable={(1, 2)})
+    unavailable = Phase13M3Adapter().issue(
+        unavailable_raw,
+        _planned_open(),
+        _fixture(unavailable_raw),
+    )
+    unavailable_row = (
+        unavailable.to_frame()
+        .loc[lambda frame: frame["Store"].eq(1) & frame["horizon"].eq(2)]
+        .iloc[0]
+    )
+    assert not bool(unavailable_row["forecast_available"])
+    assert not bool(unavailable_row["raw_interval_available"])
+    assert unavailable_row["raw_interval_unavailable_reason"].startswith(
+        "raw_forecast_unavailable:"
+    )
+
+
 def test_sunday_closure_routes_zero_without_changing_raw_point_or_interval() -> None:
     raw, _schedule, _fixture_value, result = _issue()
     frame = result.to_frame()
@@ -700,7 +741,7 @@ def test_m2_provenance_mismatch_and_schedule_grid_mismatch_fail_closed() -> None
         for role, value in raw.input_identities
     )
     forged = replace(raw, input_identities=identities)
-    with pytest.raises(Phase13AdapterError, match="provenance"):
+    with pytest.raises(Phase13AdapterError, match="fit identity does not reconcile|provenance"):
         Phase13M3Adapter().issue(forged, _planned_open(), _fixture(raw))
 
     wrong_schedule = _planned_open(ORIGIN_2)

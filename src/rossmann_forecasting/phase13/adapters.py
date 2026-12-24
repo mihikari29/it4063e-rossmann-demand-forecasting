@@ -36,6 +36,8 @@ from rossmann_forecasting.phase13.contracts import (
 from rossmann_forecasting.phase13.issuer import (
     NUM_BOOST_ROUND,
     RawForecastIssuance,
+    TrainingRowCounts,
+    _fit_identity,
     _frozen_recipe,
     _identity,
     _schema_identity,
@@ -184,6 +186,12 @@ _FORBIDDEN_INPUT_NAMES = {
 
 class Phase13AdapterError(ValueError):
     """Raised when synthetic M3 adapter inputs violate the frozen contracts."""
+
+
+def _required_identity_matches(values: pd.Series, expected: str) -> bool:
+    """Require every provenance value to be present and equal to its parent metadata."""
+
+    return not values.isna().any() and bool(values.eq(expected).fillna(False).all())
 
 
 @dataclass(frozen=True, slots=True)
@@ -1498,7 +1506,7 @@ def _validate_m3_result_snapshot(
         "m3_issuance_identity": issuance_identity,
     }
     for column, expected in identity_columns.items():
-        if not records[column].eq(expected).all():
+        if not _required_identity_matches(records[column], expected):
             raise Phase13AdapterError(f"M3 result row identity mismatch: {column}.")
 
     required_prefixes = {
@@ -1619,6 +1627,21 @@ def _validate_raw_issuance(
         raise Phase13AdapterError("M2 input provenance identity is malformed.")
     if identity_map["requested_grid"] != issuance.grid_identity:
         raise Phase13AdapterError("M2 requested-grid provenance does not match its identity.")
+    if not isinstance(issuance.training_counts, TrainingRowCounts):
+        raise Phase13AdapterError("M2 fitted row-count metadata is malformed.")
+    try:
+        expected_fit_identity = _fit_identity(
+            model_identity=issuance.model_identity,
+            input_identities=identity_pairs,
+            fit_row_count=issuance.training_counts.fitted_eligible_rows,
+            actual_tree_count=issuance.actual_tree_count,
+        )
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise Phase13AdapterError("M2 fit identity metadata is malformed.") from exc
+    if expected_fit_identity != issuance.fit_identity:
+        raise Phase13AdapterError(
+            "M2 fit identity does not reconcile with its model, input, fit-row, and tree metadata."
+        )
 
     records = issuance.to_frame()
     if not isinstance(records, pd.DataFrame):
@@ -1730,6 +1753,22 @@ def _validate_raw_issuance(
         or not clipped.loc[available].map(lambda value: isinstance(value, (bool, np.bool_))).all()
     ):
         raise Phase13AdapterError("M2 clipping diagnostics are inconsistent with availability.")
+    raw_values = pd.to_numeric(records.loc[available, "raw_forecast"], errors="raise").to_numpy(
+        dtype=np.float64
+    )
+    unclipped_values = pd.to_numeric(
+        records.loc[available, "unclipped_forecast"], errors="raise"
+    ).to_numpy(dtype=np.float64)
+    recursive_state_values = pd.to_numeric(
+        records.loc[available, "recursive_state_value"], errors="raise"
+    ).to_numpy(dtype=np.float64)
+    clipping_flags = clipped.loc[available].to_numpy(dtype=bool)
+    if not np.array_equal(raw_values, np.maximum(unclipped_values, 0.0)):
+        raise Phase13AdapterError("M2 raw forecasts must equal the clipped unclipped forecasts.")
+    if not np.array_equal(recursive_state_values, raw_values):
+        raise Phase13AdapterError("M2 recursive state values must equal issued raw forecasts.")
+    if not np.array_equal(clipping_flags, unclipped_values < 0.0):
+        raise Phase13AdapterError("M2 clipping flags must match the unclipped forecast values.")
     expected_row_identities = {
         "model": issuance.model_name,
         "model_identity": issuance.model_identity,
@@ -1742,7 +1781,7 @@ def _validate_raw_issuance(
         "future_covariate_identity": identity_map["future_covariates"],
     }
     for column, expected in expected_row_identities.items():
-        if not records[column].eq(expected).all():
+        if not _required_identity_matches(records[column], expected):
             raise Phase13AdapterError(
                 f"M2 row {column} provenance does not match issuance metadata."
             )

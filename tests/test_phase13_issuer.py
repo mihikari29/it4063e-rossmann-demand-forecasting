@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,6 +26,7 @@ from rossmann_forecasting.forecasting.lightgbm import (
 )
 from rossmann_forecasting.phase13.contracts import (
     BLOCK1_DATES,
+    BLOCK2_DATES,
     OUTCOME_PROJECTION_COLUMNS,
     RECURSIVE_HISTORY_COLUMNS,
     TRAINING_INPUT_COLUMNS,
@@ -33,6 +35,12 @@ from rossmann_forecasting.phase13.contracts import (
     Phase13InputError,
     RequestedForecastGrid,
     SourceProvenance,
+)
+from rossmann_forecasting.phase13.evaluation import (
+    Phase13EvaluationError,
+    compare_point_forecasts,
+    evaluate_point_forecasts,
+    pool_point_forecast_evaluations,
 )
 from rossmann_forecasting.phase13.issuer import (
     SAVE_LOAD_ATOL,
@@ -50,6 +58,7 @@ from rossmann_forecasting.phase13.providers import (
     SyntheticOutcomeAuthorization,
     SyntheticOutcomeProvider,
 )
+from scripts.run_final_evaluation import _run_seasonal_naive_block
 
 ORIGIN_1 = date(2015, 7, 3)
 ORIGIN_2 = date(2015, 7, 17)
@@ -218,6 +227,13 @@ def block1_issue():
     )
 
 
+@pytest.fixture(scope="module")
+def origin_specific_issuances(block1_issue):
+    block2 = _block2_provider()
+    second_issuance, _fitted, _prepared = _issue_and_capture(block2.provider)
+    return block1_issue.grid, block1_issue.issuance, block2.grid, second_issuance
+
+
 def _outcome(day: date, *, value_shift: float = 0.0) -> pd.DataFrame:
     rows = []
     for store in STORES:
@@ -293,6 +309,7 @@ def _block2_provider(
         input_reader=input_reader,
         outcome_reader=outcome_reader,
         outcome_provider=outcomes,
+        tokens=tokens,
         references=references,
     )
 
@@ -866,3 +883,126 @@ def test_block2_sales_conflict_stops_before_fit_without_new_outcome_reads(monkey
         date.fromisoformat(reference[-10:]) <= BLOCK1_DATES[-1]
         for reference in outcome_reads_before
     )
+
+
+def test_block1_evaluation_uses_outcomes_after_immutable_forecast_issuance(block1_issue):
+    issuance = block1_issue.issuance
+    issued_records = issuance.to_frame()
+    outcome_provider, outcome_reader, tokens = _release_provider()
+    assert outcome_reader.read_calls == ()
+
+    _release_block1(outcome_provider, tokens)
+    assert len(outcome_reader.read_calls) == len(BLOCK1_DATES)
+    assert all("2015-07-18" not in reference for reference in outcome_reader.read_calls)
+    outcomes = pd.concat(
+        [projection.to_frame() for projection in outcome_provider.released_projections],
+        ignore_index=True,
+    )
+    evaluation = evaluate_point_forecasts(
+        block1_issue.grid,
+        issuance,
+        outcomes,
+    )
+
+    assert evaluation.summary["requested_grid_rows"] == block1_issue.grid.requested_key_count
+    assert evaluation.summary["outcome_record_rows"] == block1_issue.grid.requested_key_count
+    assert evaluation.summary["eligible_available_forecast_rows"] > 0
+    assert_frame_equal(issuance.to_frame(), issued_records, check_exact=True)
+
+
+def test_both_candidates_issue_before_released_outcomes_in_both_blocks(block1_issue):
+    block1 = block1_issue
+    lightgbm_1 = block1.issuance
+    history_1 = block1.provider.read_recursive_history_inputs(origin=block1.grid.origin)
+    seasonal_1 = _run_seasonal_naive_block(
+        block1.grid.origin.value,
+        block1.grid.dates,
+        history_1,
+        block1.grid.store_ids,
+    )
+    outcomes_1, reader_1, tokens_1 = _release_provider()
+    _release_block1(outcomes_1, tokens_1)
+    labels_1 = pd.concat(
+        [projection.to_frame() for projection in outcomes_1.released_projections],
+        ignore_index=True,
+    )
+    evaluation_lgb_1 = evaluate_point_forecasts(block1.grid, lightgbm_1, labels_1)
+    evaluation_sn_1 = evaluate_point_forecasts(block1.grid, seasonal_1, labels_1)
+    comparison_1 = compare_point_forecasts(evaluation_lgb_1, evaluation_sn_1)
+    assert comparison_1["summary"]["common_requested_key_rows"] == block1.grid.requested_key_count
+    assert comparison_1["summary"]["matched_comparison_rows"] > 0
+    assert len(reader_1.read_calls) == len(BLOCK1_DATES)
+
+    block2 = _block2_provider()
+    assert block2.outcome_reader.read_calls == tuple(
+        reference
+        for reference in block2.outcome_reader.read_calls
+        if date.fromisoformat(reference[-10:]) <= BLOCK1_DATES[-1]
+    )
+    lightgbm_2, _, _ = _issue_and_capture(block2.provider)
+    history_2 = block2.provider.read_recursive_history_inputs(origin=block2.grid.origin)
+    seasonal_2 = _run_seasonal_naive_block(
+        block2.grid.origin.value,
+        block2.grid.dates,
+        history_2,
+        block2.grid.store_ids,
+    )
+    reads_before_block2_release = block2.outcome_reader.read_calls
+    assert len(reads_before_block2_release) == len(BLOCK1_DATES)
+    for day in BLOCK2_DATES:
+        block2.outcome_provider.read_day(
+            day,
+            SyntheticOutcomeAuthorization(
+                provider_id=block2.outcome_provider.provider_id,
+                outcome_date=day,
+                token_id=block2.tokens[day],
+            ),
+        )
+    labels_2 = pd.concat(
+        [
+            projection.to_frame()
+            for projection in block2.outcome_provider.released_projections
+            if pd.to_datetime(projection.to_frame()["Date"]).max().date() in BLOCK2_DATES
+        ],
+        ignore_index=True,
+    )
+    evaluation_lgb_2 = evaluate_point_forecasts(block2.grid, lightgbm_2, labels_2)
+    evaluation_sn_2 = evaluate_point_forecasts(block2.grid, seasonal_2, labels_2)
+    comparison_2 = compare_point_forecasts(evaluation_lgb_2, evaluation_sn_2)
+    assert comparison_2["summary"]["common_requested_key_rows"] == block2.grid.requested_key_count
+    assert comparison_2["summary"]["matched_comparison_rows"] > 0
+    assert len(block2.outcome_reader.read_calls) == len(BLOCK1_DATES) + len(BLOCK2_DATES)
+
+
+@pytest.mark.parametrize(
+    "identity_fields",
+    [("fit_identity",), ("model_identity",), ("model_identity", "fit_identity")],
+)
+def test_r11_fit_identity_binds_synthetic_models_to_origin_specific_inputs(
+    origin_specific_issuances, identity_fields
+):
+    first_grid, first_issuance, second_grid, second_issuance = origin_specific_issuances
+    assert first_grid.origin.value != second_grid.origin.value
+    assert first_issuance.input_identities != second_issuance.input_identities
+    assert first_issuance.fit_identity != second_issuance.fit_identity
+    assert first_issuance.model_identity != second_issuance.model_identity
+
+    empty_outcomes = pd.DataFrame(columns=OUTCOME_PROJECTION_COLUMNS)
+    first_evaluation = evaluate_point_forecasts(first_grid, first_issuance, empty_outcomes)
+    second_evaluation = evaluate_point_forecasts(second_grid, second_issuance, empty_outcomes)
+    pooled = pool_point_forecast_evaluations((first_evaluation, second_evaluation))
+    assert set(pooled.summary["fit_identity_by_origin"]) == {
+        ORIGIN_1.isoformat(),
+        ORIGIN_2.isoformat(),
+    }
+
+    changed_records = first_issuance.to_frame()
+    changed_metadata = {}
+    for field in identity_fields:
+        value = getattr(second_issuance, field)
+        changed_records[field] = value
+        changed_metadata[field] = value
+    swapped = replace(first_issuance, **changed_metadata, _records=changed_records)
+
+    with pytest.raises(Phase13EvaluationError, match="accepted M2 contract"):
+        evaluate_point_forecasts(first_grid, swapped, empty_outcomes)

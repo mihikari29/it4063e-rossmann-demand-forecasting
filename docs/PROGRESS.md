@@ -13,13 +13,35 @@ and the runtime's pinned identities retain machine-readable provenance.
 | Scenario comparison | Completed real-data scenario analysis on 38,553 common eligible development rows across Promo, StoreType, Assortment, StateHoliday, SchoolHoliday, and Horizon blocks (`reports/scenario_analysis_results.json`, `reports/scenario_analysis_summary.md`) | Volume segmentation remains out-of-scope |
 | Weekly STL | Completed on Rossmann development sales (Stores 1, 2, 3); components, store status, manifest, and 4-panel diagnostic plots exported to `reports/generated/seasonal_decomposition/` | None for course scope |
 | Controlled synthetic demo | Bundle, provider/services, FastAPI and Streamlit dashboard; public demonstration portal deployed and verified live on Hugging Face Spaces (`https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting`) | Render hosting release gate; local canonical runtime boundary unchanged |
-| Final evaluation | Phase 13 two-block sequential evaluation completed on holdout (2015-07-04 to 2015-07-31): Block 1 MAE 750.57, Block 2 MAE 724.44, Pooled Holdout MAE 737.50 (+65.29% improvement vs Seasonal Naive 2,124.75; 85.26% 95% PI coverage, 100% forecast coverage) (`reports/final_evaluation_results.json`) | None for course scope |
+| Final evaluation | Synthetic Phase 13 M1-M3 issuance, input, and Fit B-shaped adapter fixtures; M4-A synthetic publication | July 4-31 execution remains unauthorized and unverified. Legacy July metrics reported elsewhere are not validated evaluation results. M4-B/C, M5-M8, custody, review, and separate rehearsal/release gates remain open |
 | Reporting/public delivery | Development evidence, local demonstration, live Hugging Face Space portal, Evidently monitoring report and executed notebook (`notebooks/03_model_monitoring_evidently.ipynb`) available | Final PDF report and presentation slides |
 
 The protected period is **2015-07-04–2015-07-31**. Earlier descriptive exposure is disclosed in
 [EDA findings](EDA_FINDINGS.md); it authorizes no new reads or model selection. Current runtime
 exposure remains localhost. [Remaining deliverables](PROJECT_PLAN.md) and the three
 [active plans](../plans/active/) own the next approvals.
+
+The development metrics below are validated chronological development evidence. Previously
+reported July values in legacy submission artifacts have not been reproduced or accepted as final
+evaluation results; no protected July outcome evaluation is established.
+
+WP2-A fixture evaluation binds LightGBM points to validated M2 issuance and Seasonal Naive points
+to typed origin-censored history plus the accepted recursive core. M2 raw, unclipped, clipping, and
+recursive-state diagnostics must reconcile. Evaluation records and summaries derive from typed
+issuance and validated outcome parents; candidate, recipe, model, fit, origin, and grid identities
+remain tied to those parents. Requested-grid, observed-outcome, observed-Sales, joint forecast
+availability, and common eligible-row support are reported separately. Two-block pooling requires
+the accepted origins, matching declared rosters and recipes, distinct origin-specific model
+identities, and distinct fresh LightGBM fit identities. The required seven-suite fixture run passed
+479 tests with two Windows symlink-privilege skips (directory and file, WinError 1314); independent
+re-review remains pending. Recursive Seasonal Naive issuance validates and snapshots canonical
+history content and metadata. Shared M2 validation rejects nullable required row identities and
+reconciles clipped raw, recursive-state, and clipping diagnostics for point evaluation and M3.
+It reuses the issuer's fit-identity formula to verify model, inputs, fitted row count, tree count,
+and origin/grid context. The final targeted correction passed four synthetic Phase 13 suites:
+275 tests. Daily Fit B interval coverage and width use the observed Open=1 assessment population.
+The legacy script's whole-source July path is disabled; durable release journaling and recovery,
+real-input custody, independent review, and separately authorized execution remain incomplete.
 
 Integrated robustness corrections reject invalid LightGBM history/model origins before recursive
 prediction, validate original inventory periods/horizons before narrowing, and enforce source Store,
