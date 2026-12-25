@@ -228,6 +228,14 @@ savings. Sensitivity differences remain positive: +32.403m (p=.90), +9.034m (p=.
 (L=2), +14.593m (L=7), +25.857m (coverage=1), +23.147m (annual holding=.10), +23.138m (.30),
 +12.759m (goodwill=.10) and +33.473m (.75). Cost-only overlays preserve identical stock trajectories.
 
+The WP3-A [business-impact analysis command](../data/README.md#business-impact-analysis-wp3-a)
+derives the report tables from the pinned Phase 10 summaries and targets. It reconciles all 1,720
+published case metrics and 18 family/variant groups. Both reference cost increases are dominated
+by higher shortfall penalties, with slightly lower holding cost and lower value fill rates. The
+`demand_slump` reference family has a small simulated holding-cost benefit with full fill under
+both policies. The generated JSON, case/family CSVs and provenance manifest support independent
+review. The existing report and slides still require correction using this evidence.
+
 For baseline/forecast at synthetic base, terminal stock is 8.830303m/7.551179m, terminal pipeline
 292.442932m/274.096540m, stock-cost exposure 6.155105m/5.259219m and outstanding procurement
 commitment 204.447440m/191.629078m. Exposures stay outside the primary objective. Final positive
