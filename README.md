@@ -93,6 +93,15 @@ Add the `acquisition` extra only for authorized Kaggle API use.
 EDA and default feature generation contact protected-period data and require their applicable
 access approval. They are separate from the fixture quick start.
 
+Regenerate the development inventory business-impact tables from the accepted Phase 10 summaries.
+
+```powershell
+uv run --locked python scripts/run_inventory_analysis.py
+```
+
+See [business-impact reproduction and required files](data/README.md#business-impact-analysis-wp3-a)
+for the input provenance, output tables and portability requirements.
+
 ## API and dashboard usage
 
 For the canonical local applications:

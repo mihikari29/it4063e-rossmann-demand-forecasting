@@ -58,6 +58,67 @@ Scenario generation reads only censored 56-day history through June 5/June 19 an
 upstream lineage. Inventory freezes targets before outcomes and does not regenerate scenarios.
 Numerical findings and limitations are in [results](../docs/PROGRESS.md).
 
+### Business-impact analysis (WP3-A)
+
+Run the analysis from the extracted repository root using the locked environment.
+
+```powershell
+uv sync --locked --python 3.14
+uv run --locked python scripts/run_inventory_analysis.py
+```
+
+The command consumes exactly the accepted Phase 10 run under
+`data/processed/inventory_simulation/phase10-dev-20261008-validator-fix/`. Preserve these six
+original files at that relative path for course reproduction.
+
+| Required file | Purpose |
+|---|---|
+| `manifest.json` | Pinned run identity, file hashes, recorded upstream identities and environment |
+| `simulation_config.json` | Policy IDs, cost conventions, development origins and sensitivity variants |
+| `validation_summary.json` | Accepted counts, matched populations and family/variant headlines |
+| `policy_summary.parquet` | Ledger-derived cost components, service counts and terminal exposure |
+| `policy_targets.parquet` | Paired initial state, target values and effective cost parameters |
+| `comparison_summary.csv` | Published case-level comparison used for independent reconciliation |
+
+The canonical manifest pin is in [the artifact catalog](../src/rossmann_forecasting/app/artifacts.py).
+Its recorded Phase 7–9 upstream identities and inherited seed 4209 are retained in the analysis
+manifest. The two independent H14 episodes end no later than 2015-07-03. The command requires only
+the listed development outputs and does not open the ledger, raw/interim sources, forecasting
+artifacts or canonical uncertainty tables. It performs aggregation, without a simulation or fit.
+
+The command generates these files in `reports/`.
+
+| Output | Contents |
+|---|---|
+| `inventory_simulation_analysis.json` | Versioned case/family metrics, population, cost outcomes and interpretation limits |
+| `inventory_simulation_analysis_by_case.csv` | Long-form comparisons by case and metric |
+| `inventory_simulation_analysis_by_family.csv` | Pooled comparisons by mode, family, sensitivity variant and metric |
+| `inventory_simulation_analysis_manifest.json` | Exact input/output SHA-256 identities, command, code, environment and lock identity |
+
+The analysis checks all ten published case metrics and all published family/variant headlines.
+Ratios pool sufficient statistics and preserve zero-denominator nulls (blank cells in CSV).
+Differences are forecast minus historical mean. `forecast_minus_baseline_relative` is a cost
+fraction, and the cost-proxy unit K and turnover-equivalent value V remain distinct. Mean order
+value per permitted review includes zero orders and the origin review, recovered from aggregate
+inventory and pipeline balances. Completed receipt-cycle service uses the policy-specific cycle
+denominator. Terminal exposure is outside the primary cost objective. The nine one-factor
+overlays are retained individually. Four component-scale binary64 ULPs additionally accommodate
+near-zero differences from valid floating-point summation orders during reconciliation.
+
+These files are regeneratable report outputs. The command stages and validates them, rechecks
+the inputs and publishes the analysis manifest last. Use `--output-dir <directory>` to write a
+separate copy. Review the file hashes in the generated manifest before including the results in
+the course submission. The original Phase 10 run stays immutable.
+
+Python 3.12–3.14 and the committed `uv.lock` are supported. The aggregation uses pandas, NumPy
+and PyArrow from the base project dependencies and requires no optional API/dashboard extras.
+The inputs total approximately 62 MB and the projected tables are processed in memory. Expect
+a few seconds on the local development machine (approximately 3–5 seconds on Windows x64 with
+the locked Python 3.12/3.14 environments), with runtime depending on disk and CPU. An
+extracted source bundle requires the original six files, since Git ignores generated data.
+Git revision fields may be null in an archive without `.git`, while source and lock hashes remain
+available for verification.
+
 ## Immutable publication and provenance
 
 Run directories refuse overwrite. Producers stage and reread/validate outputs, recheck authorized
