@@ -1,16 +1,16 @@
 # Progress and Verified Results
 
-This is the current evidence summary, not an execution diary. Results below are retained from
-reviewed development records; this cleanup does not rerun historical analytics or inspect source
-or artifact contents. Git retains implementation/review history. Original structured manifests
-and the runtime's pinned identities retain machine-readable provenance.
+This is the current evidence summary, not an execution diary. Historical phase results retain
+their reviewed records. WP1-C's bounded scenario report was regenerated from pinned Phase 7
+development outputs; its structured manifest records machine-readable provenance. Git retains
+implementation and review history.
 
 ## Current status
 
 | Workstream | Completed evidence | Still incomplete |
 |---|---|---|
 | Analytics and local applications | Phases 0–12 complete: acquisition/validation, preparation/EDA, features, three-model comparison/selection, uncertainty, scenarios, inventory and local services/API/dashboard | Final course delivery (PDF report and presentation slides) |
-| Scenario comparison | Completed real-data scenario analysis on 38,553 common eligible development rows across Promo, StoreType, Assortment, StateHoliday, SchoolHoliday, and Horizon blocks (`reports/scenario_analysis_results.json`, `reports/scenario_analysis_summary.md`) | Volume segmentation remains out-of-scope |
+| Scenario comparison | Bounded WP1-C recovery from pinned accepted Phase 7 outputs through 2015-07-03: three origins, 38,553 common eligible rows, origin/horizon/block/weekday/Store tables, and reconciliation to the accepted Phase 7 comparison (`reports/scenario_analysis_summary.md`, `reports/generated/scenario_analysis/`) | Metadata membership is unsupported; WP1 L4 and independent Sol 6.1 review remain pending; final PDF and slide corrections remain outstanding |
 | Weekly STL | Completed on Rossmann development sales (Stores 1, 2, 3); components, store status, manifest, and 4-panel diagnostic plots exported to `reports/generated/seasonal_decomposition/` | None for course scope |
 | Controlled synthetic demo | Bundle, provider/services, FastAPI and Streamlit dashboard; public demonstration portal deployed and verified live on Hugging Face Spaces (`https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting`) | Render hosting release gate; local canonical runtime boundary unchanged |
 | Final evaluation | Synthetic Phase 13 M1-M3 issuance, input, and Fit B-shaped adapter fixtures; M4-A synthetic publication | July 4-31 execution remains unauthorized and unverified. Legacy July metrics reported elsewhere are not validated evaluation results. M4-B/C, M5-M8, custody, review, and separate rehearsal/release gates remain open |

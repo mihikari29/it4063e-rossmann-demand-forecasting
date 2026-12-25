@@ -119,6 +119,47 @@ extracted source bundle requires the original six files, since Git ignores gener
 Git revision fields may be null in an archive without `.git`, while source and lock hashes remain
 available for verification.
 
+### Bounded scenario evidence (WP1-C)
+
+This bounded report reconciles the accepted Phase 7 candidate forecasts and comparison output.
+It does not prepare real inputs or complete WP1 L4. From the repository root, regenerate it with:
+
+```powershell
+uv sync --locked --python 3.14
+uv run --locked python scripts/run_scenario_analysis.py
+```
+
+The command requires these existing ignored artifacts at their exact relative paths:
+
+| Required artifact | Role |
+|---|---|
+| `data/processed/seasonal_naive/development_forecasts.parquet` and `manifest.json` | Seasonal Naive development output and accepted artifact identity |
+| `data/processed/holt_winters/development_forecasts.parquet` and `manifest.json` | Holt-Winters development output and accepted artifact identity |
+| `data/processed/lightgbm/development_forecasts.parquet`, `manifest.json`, and `configuration.json` | LightGBM development output and accepted recipe identity |
+| `data/processed/model_selection/model_comparison.csv` and `manifest.json` | Accepted Phase 7 metric comparison and selection provenance |
+
+The runner pins the SHA-256 identity of each listed file, checks the candidate and selection
+manifests, and rechecks the inputs after aggregation. Its only Parquet reads are the three named
+development forecast files; the only CSV read is `model_comparison.csv`. It does not read
+`train.parquet`, raw data, or protected July outcomes. The recorded maximum target date is
+2015-07-03. The three origins are Fridays, so weekday and horizon differences are descriptive and
+confounded. Promo, StoreType, Assortment, StateHoliday, and SchoolHoliday groups remain unsupported
+without separately verified exact-key membership evidence.
+
+Outputs are written under `reports/generated/scenario_analysis/`: `scenario_analysis_results.json`,
+`scenario_analysis_support.csv`, `scenario_analysis_coverage.csv`, `scenario_analysis_metrics.csv`,
+`scenario_analysis_comparisons.csv`, and `scenario_analysis_manifest.json`. The concise tracked
+summary is `reports/scenario_analysis_summary.md`. The JSON contains headlines and references to
+the accompanying CSV tables. The generated manifest records exact source/output hashes, command,
+configuration, code revision, Python/dependency versions, and lockfile identity. Git ignores the
+source artifacts and generated tables, so a rerunnable submission archive must include the listed
+inputs as well as the command's outputs; no protected-period file is needed.
+
+The command uses the locked base dependencies (NumPy, pandas, and PyArrow); no API or dashboard
+extra is required. Python 3.12-3.14 is supported. Runs took about 35-38 seconds on Windows 11 with
+Python 3.14.5; plan for roughly 30-60 seconds depending on disk and CPU. An extracted archive
+without `.git` may record a null code revision, while source and lock hashes remain available.
+
 ## Immutable publication and provenance
 
 Run directories refuse overwrite. Producers stage and reread/validate outputs, recheck authorized

@@ -73,6 +73,11 @@ in [results](docs/PROGRESS.md). Three late-season Friday origins, sparse Sundays
 errors and synthetic operating assumptions limit generalization. No final-period results or
 production/service guarantees are available.
 
+Bounded WP1-C scenario evidence reuses the pinned Phase 7 development forecasts through
+2015-07-03. The 38,553 common eligible rows support horizon, weekday, and descriptive Store
+comparisons. Promo, StoreType, Assortment, StateHoliday, and SchoolHoliday membership is not
+verified in the authorized artifacts; see the [scenario evidence and reproduction guide](data/README.md#bounded-scenario-evidence-wp1-c).
+
 ## Installation and quick start
 
 Python **3.12–3.14** is supported, with **3.14** as reference. From the repository root, use
@@ -164,9 +169,10 @@ scenario support and the synthetic API/dashboard are integrated. Independent cor
 and synthetic-demo closeout remain pending. Phase 13 input, issuance and uncertainty/target
 fixtures are integrated, but final evaluation remains **PLANNED / NOT APPROVED**.
 
-Remaining course work includes authorized real-data scenario analysis, supplementary STL
-findings, the frozen final replay and monitoring, public API/dashboard release, and the final
-PDF report, slides and demonstration. Public URLs are a gated future delivery objective;
+WP1-C has bounded development scenario evidence from accepted cached Phase 7 outputs. Metadata
+scenario analysis and WP1 L4 acceptance remain incomplete. Remaining course work includes
+supplementary STL findings, the frozen final replay and monitoring, public API/dashboard release,
+corrections to the final PDF and slides, and the demonstration. Public URLs are a gated future objective;
 **no public deployment exists**. Current applications stay on localhost. The
 [roadmap](docs/PROJECT_PLAN.md) lists dependencies and approvals. Team ownership review and
 course-required AI-assistance disclosure remain part of delivery.
