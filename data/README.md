@@ -160,6 +160,54 @@ extra is required. Python 3.12-3.14 is supported. Runs took about 35-38 seconds 
 Python 3.14.5; plan for roughly 30-60 seconds depending on disk and CPU. An extracted archive
 without `.git` may record a null code revision, while source and lock hashes remain available.
 
+## Development Replay Monitoring (WP4)
+
+From a clean Group 13 submission directory, use the same nine accepted Phase 7 artifacts already
+required by WP1-C:
+
+| Required artifact | Monitoring use |
+|---|---|
+| `data/processed/seasonal_naive/development_forecasts.parquet` | Frozen Seasonal Naive predictions |
+| `data/processed/seasonal_naive/manifest.json` | Accepted Seasonal Naive identity |
+| `data/processed/holt_winters/development_forecasts.parquet` | Frozen Holt-Winters predictions |
+| `data/processed/holt_winters/manifest.json` | Accepted Holt-Winters identity |
+| `data/processed/lightgbm/development_forecasts.parquet` | Frozen LightGBM predictions |
+| `data/processed/lightgbm/manifest.json` | Accepted LightGBM identity |
+| `data/processed/lightgbm/configuration.json` | Accepted LightGBM recipe identity |
+| `data/processed/model_selection/model_comparison.csv` | Independent Phase 7 metric reconciliation |
+| `data/processed/model_selection/manifest.json` | Accepted selection identity and cutoff |
+
+The command delegates input verification and reads to WP1-C's
+`load_authorized_phase7_artifacts`. It checks all nine pinned hashes and manifest/date boundaries,
+uses only the three listed forecast Parquets and the comparison CSV, then reloads and rechecks those
+same inputs before publication. It does not read raw or mixed-source data, protected July outcomes,
+canonical Fit B, or model files.
+
+```powershell
+uv sync --locked --extra dev --python 3.14
+uv run --locked python scripts/generate_monitoring_artifacts.py
+```
+
+Each successful run is immutable under
+`reports/generated/development_monitoring/<execution-id>/`. The folder contains the summary JSON,
+daily/rolling performance CSV, Store CSV, data-quality CSV, distribution CSV, alert CSV, self-
+contained HTML report and provenance manifest. The ignored
+`reports/generated/development_monitoring/current.json` pointer identifies the latest successful
+run. The notebook uses the same runner.
+
+The report summarizes all 1,115 Stores and 46,830 requested development Store-date rows. The
+accepted common eligible population is 38,553 rows: 25,116 reference and 13,437 current. Metrics
+use exact common rows, zero Sales remain eligible for MAE/RMSE, MAPE excludes zero actuals and WAPE
+uses the pooled ratio. Bias is actual minus forecast (positive means underforecast).
+
+The 15% LightGBM trailing seven-calendar-day degradation threshold and three consecutive valid
+dates are illustrative human-review rules inherited from the course proposal. Windows require at
+least 1,000 common eligible rows and 100 Stores. No automatic retraining is performed. Available
+outcome, forecast and error distributions are descriptive; the nine-file contract has no
+origin-safe predictor artifact, so actual input-feature drift is unavailable. The HTML report
+embeds its SVG charts and has no live-service or external visualization dependency. The implementation
+uses locked NumPy, pandas and PyArrow; Evidently is not used.
+
 ## Immutable publication and provenance
 
 Run directories refuse overwrite. Producers stage and reread/validate outputs, recheck authorized

@@ -14,7 +14,25 @@ implementation and review history.
 | Weekly STL | Completed on Rossmann development sales (Stores 1, 2, 3); components, store status, manifest, and 4-panel diagnostic plots exported to `reports/generated/seasonal_decomposition/` | None for course scope |
 | Controlled synthetic demo | Bundle, provider/services, FastAPI and Streamlit dashboard; public demonstration portal deployed and verified live on Hugging Face Spaces (`https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting`) | Render hosting release gate; local canonical runtime boundary unchanged |
 | Final evaluation | Synthetic Phase 13 M1-M3 issuance, input, and Fit B-shaped adapter fixtures; M4-A synthetic publication | July 4-31 execution remains unauthorized and unverified. Legacy July metrics reported elsewhere are not validated evaluation results. M4-B/C, M5-M8, custody, review, and separate rehearsal/release gates remain open |
-| Reporting/public delivery | Development evidence, local demonstration, live Hugging Face Space portal, Evidently monitoring report and executed notebook (`notebooks/03_model_monitoring_evidently.ipynb`) available | Final PDF report and presentation slides |
+| Reporting/public delivery | Development evidence, local demonstration, and live Hugging Face Space portal remain available. WP4 now has a local development replay report and executable notebook; it has not been published. | Final PDF report and presentation slides; independent WP4 implementation review |
+| Development replay monitoring (WP4) | The exact nine-file Phase 7 loader verified 46,830 Store-date rows across 1,115 Stores and 38,553 common eligible observations (25,116 reference; 13,437 current). All three candidates had 100% availability. Phase 7 reconciliation passed for 47,670 common metric rows. | Independent review of the local implementation and generated evidence |
+
+## WP4 development replay findings
+
+The pooled common-population LightGBM MAE was 912.0887 in the 28-day reference period and
+794.3741 in the 14-day current period, a 12.91% decrease. Seasonal Naive MAE was 1,726.6130 and
+1,596.5170; Holt-Winters MAE was 1,164.1404 and 1,501.5664, respectively. Exact RMSE, MAPE, WAPE,
+bias and denominators are in the generated performance CSV.
+
+Eight current-period trailing seven-calendar-day windows met the support rule. The last two,
+ending July 2 and July 3, exceeded the fixed reference MAE by 18.87% and 22.31%; the valid
+degraded-date streak ended at two, below the three-date escalation rule. No human retraining
+review was escalated. The rule remains an illustrative course demonstration.
+
+All 46,830 Store-date keys were present and unique. Sales/Open missing and invalid counts were
+zero, 8,277 observed rows were closed with zero Sales, and each candidate had 100% forecast
+availability. Actual input-feature drift is unavailable because the accepted input artifacts
+contain no origin-safe predictor values. Distribution distances are descriptive only.
 
 The protected period is **2015-07-04–2015-07-31**. Earlier descriptive exposure is disclosed in
 [EDA findings](EDA_FINDINGS.md); it authorizes no new reads or model selection. Current runtime

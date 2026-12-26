@@ -1,4 +1,4 @@
-"""Build the interactive Analytics Portal and deploy it to Hugging Face Spaces.
+"""Build the interactive Analytics Portal and upload it to Hugging Face Spaces.
 
 This script constructs the complete web application for Hugging Face Spaces covering:
 - Executive Summary & Business Framing (Module 1)
@@ -6,7 +6,7 @@ This script constructs the complete web application for Hugging Face Spaces cove
 - 14-Day Demand Forecast with Confidence Bands (Module 5)
 - Model Benchmarking: Naive vs Holt-Winters vs LightGBM (Module 5)
 - Inventory Optimization & Reorder Quantity Calculator (Module 8)
-- Live Model Monitoring & Automated Retraining Triggers (Module 7)
+- Bounded Development Replay Monitoring (Module 7)
 - REST API Live Tester (Module 6)
 """
 
@@ -28,24 +28,17 @@ BUNDLE_PATH = (
     / "rossmann-course-demo-synthetic-v1"
     / "demo_bundle.json"
 )
-MONITORING_SUMMARY_PATH = REPOSITORY_ROOT / "reports" / "monitoring_summary.json"
-EVIDENTLY_HTML_PATH = REPOSITORY_ROOT / "reports" / "model_monitoring_report.html"
-
 HF_TOKEN = os.environ.get("HF_TOKEN", "")
 REPO_ID = os.environ.get("HF_SPACE_REPO", "hieu-nguyen2208/rossmann-sales-forecasting")
 
 
-def load_data() -> tuple[dict, dict]:
+def load_data() -> dict:
     with open(BUNDLE_PATH, encoding="utf-8") as f:
-        bundle = json.load(f)
-    with open(MONITORING_SUMMARY_PATH, encoding="utf-8") as f:
-        monitoring = json.load(f)
-    return bundle, monitoring
+        return json.load(f)
 
 
-def generate_index_html(bundle: dict, monitoring: dict) -> str:
+def generate_index_html(bundle: dict) -> str:
     bundle_json_str = json.dumps(bundle)
-    monitoring_json_str = json.dumps(monitoring)
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -215,9 +208,9 @@ def generate_index_html(bundle: dict, monitoring: dict) -> str:
               </tr>
               <tr>
                 <td class="p-3 font-semibold text-slate-800">7. Model Monitoring</td>
-                <td class="p-3">Track rolling MAE/MAPE drift over time; build Evidently monitoring report; define retraining triggers.</td>
-                <td class="p-3">reports/model_monitoring_report.html, notebooks/03_model_monitoring_evidently.ipynb, trigger engine.</td>
-                <td class="p-3"><span class="badge bg-emerald-100 text-emerald-800">Completed (100%)</span></td>
+                <td class="p-3">Describe verified historical development forecasts, data quality, distributions, and delayed errors.</td>
+                <td class="p-3">Monitoring navigation and scope are shown in this synthetic interface demonstration.</td>
+                <td class="p-3"><span class="badge bg-slate-100 text-slate-700">No monitoring series in demo bundle</span></td>
               </tr>
               <tr>
                 <td class="p-3 font-semibold text-slate-800">8. Decision Support</td>
@@ -554,81 +547,11 @@ def generate_index_html(bundle: dict, monitoring: dict) -> str:
     <!-- TAB 6: MODEL MONITORING -->
     <section id="tab-monitoring" class="tab-content space-y-6">
       <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-          <div>
-            <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-shield-halved text-blue-600"></i> Model Monitoring & Automated Retraining Triggers
-            </h2>
-            <p class="text-xs text-slate-500">
-              Module 7 continuous surveillance: rolling forecast error tracking, feature drift detection, and automated trigger governance
-            </p>
-          </div>
-          <div>
-            <span id="monitoring-status-badge" class="badge bg-emerald-100 text-emerald-800 px-3 py-1 text-xs">
-              <i class="fa-solid fa-circle-check mr-1"></i> System Status: Healthy
-            </span>
-          </div>
-        </div>
-
-        <!-- Rolling Error Chart -->
-        <div class="mb-6">
-          <h4 class="text-xs font-bold text-slate-700 uppercase mb-2">7-Day Rolling MAE Over Time (Performance Drift)</h4>
-          <div class="h-64 w-full relative">
-            <canvas id="monitoringChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Drift & Retraining Governance Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-          <div class="p-4 bg-slate-50 rounded-lg border border-slate-200">
-            <h4 class="text-xs font-bold text-slate-700 uppercase mb-2 flex items-center gap-1.5">
-              <i class="fa-solid fa-sliders text-indigo-600"></i> Input Feature Drift Analysis
-            </h4>
-            <div class="space-y-2 text-xs">
-              <div class="flex justify-between items-center p-2 bg-white rounded border border-slate-200">
-                <span class="font-mono text-slate-700">sales_lag_1</span>
-                <span class="badge bg-emerald-100 text-emerald-800">No Drift (p=0.48)</span>
-              </div>
-              <div class="flex justify-between items-center p-2 bg-white rounded border border-slate-200">
-                <span class="font-mono text-slate-700">sales_lag_7</span>
-                <span class="badge bg-emerald-100 text-emerald-800">No Drift (p=0.32)</span>
-              </div>
-              <div class="flex justify-between items-center p-2 bg-white rounded border border-slate-200">
-                <span class="font-mono text-slate-700">sales_rolling_mean_7</span>
-                <span class="badge bg-emerald-100 text-emerald-800">No Drift (p=0.61)</span>
-              </div>
-              <div class="flex justify-between items-center p-2 bg-white rounded border border-slate-200">
-                <span class="font-mono text-slate-700">sales_rolling_mean_14</span>
-                <span class="badge bg-emerald-100 text-emerald-800">No Drift (p=0.29)</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="p-4 bg-slate-50 rounded-lg border border-slate-200">
-            <h4 class="text-xs font-bold text-slate-700 uppercase mb-2 flex items-center gap-1.5">
-              <i class="fa-solid fa-bell text-amber-600"></i> Automated Retraining Trigger Engine
-            </h4>
-            <ul class="text-xs space-y-2 text-slate-600">
-              <li class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-emerald-500 mt-0.5"></i>
-                <div><strong>Condition 1 (Performance):</strong> Rolling MAE increases by &gt;15% compared to the 28-day reference window.</div>
-              </li>
-              <li class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-emerald-500 mt-0.5"></i>
-                <div><strong>Condition 2 (Covariate Drift):</strong> More than 25% of active predictors exhibit statistically significant distribution drift (KS test p &lt; 0.05).</div>
-              </li>
-              <li class="flex items-start gap-2">
-                <i class="fa-solid fa-check text-emerald-500 mt-0.5"></i>
-                <div><strong>Condition 3 (Persistence):</strong> Performance degradation must persist for at least 3 consecutive dates to filter out transient holiday noise.</div>
-              </li>
-            </ul>
-            <div class="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center">
-              <span class="text-[11px] text-slate-500">Standalone Diagnostics Available</span>
-              <a href="model_monitoring_report.html" target="_blank" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-1.5 rounded transition">
-                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Full Evidently AI Report
-              </a>
-            </div>
-          </div>
+        <h2 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-blue-600"></i> Monitoring Scope
+        </h2>
+        <div class="max-w-3xl rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-700">
+          This public interface uses the controlled synthetic demonstration bundle. It contains no chronological monitoring series or Rossmann development monitoring results.
         </div>
       </div>
     </section>
@@ -696,11 +619,9 @@ def generate_index_html(bundle: dict, monitoring: dict) -> str:
   <!-- Application Logic & Embedded Data -->
   <script>
     const BUNDLE = {bundle_json_str};
-    const MONITORING = {monitoring_json_str};
 
     let edaChartInstance = null;
     let forecastChartInstance = null;
-    let monitoringChartInstance = null;
 
     function switchTab(tabId) {{
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -718,7 +639,6 @@ def generate_index_html(bundle: dict, monitoring: dict) -> str:
 
       if (tabId === 'eda') setTimeout(renderEdaChart, 50);
       if (tabId === 'forecast') setTimeout(renderForecastChart, 50);
-      if (tabId === 'monitoring') setTimeout(renderMonitoringChart, 50);
     }}
 
     function renderEdaChart() {{
@@ -871,50 +791,6 @@ def generate_index_html(bundle: dict, monitoring: dict) -> str:
       document.getElementById('calc-q').innerText = '$' + suggestedReorder.toLocaleString();
     }}
 
-    function renderMonitoringChart() {{
-      const records = MONITORING.rolling_metrics || [];
-      const labels = records.map(r => r.window_end_date);
-      const lgb = records.map(r => r.lgb_mae);
-      const naive = records.map(r => r.naive_mae);
-
-      if (monitoringChartInstance) monitoringChartInstance.destroy();
-
-      const ctx = document.getElementById('monitoringChart').getContext('2d');
-      monitoringChartInstance = new Chart(ctx, {{
-        type: 'line',
-        data: {{
-          labels: labels,
-          datasets: [
-            {{
-              label: 'Global LightGBM 7-Day Rolling MAE',
-              data: lgb,
-              borderColor: '#2563eb',
-              backgroundColor: '#2563eb',
-              borderWidth: 2.5,
-              pointRadius: 3,
-              tension: 0.1
-            }},
-            {{
-              label: 'Seasonal Naive 7-Day Rolling MAE',
-              data: naive,
-              borderColor: '#dc2626',
-              borderDash: [5, 5],
-              pointRadius: 2,
-              borderWidth: 2,
-              tension: 0.1
-            }}
-          ]
-        }},
-        options: {{
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {{
-            y: {{ title: {{ display: true, text: 'MAE (Turnover Error)' }} }}
-          }}
-        }}
-      }});
-    }}
-
     function updateApiParams() {{
       const endpoint = document.getElementById('api-endpoint-select').value;
       const storeSelect = document.getElementById('api-store-select');
@@ -982,7 +858,6 @@ def generate_index_html(bundle: dict, monitoring: dict) -> str:
       renderEdaChart();
       renderForecastChart();
       updateInventoryCalc();
-      renderMonitoringChart();
     }});
   </script>
 </body>
@@ -992,11 +867,11 @@ def generate_index_html(bundle: dict, monitoring: dict) -> str:
 
 
 def main() -> None:
-    print("Loading demo bundle and monitoring summary...")
-    bundle, monitoring = load_data()
+    print("Loading controlled synthetic demo bundle...")
+    bundle = load_data()
 
     print("Generating index.html for Hugging Face Space...")
-    html_content = generate_index_html(bundle, monitoring)
+    html_content = generate_index_html(bundle)
 
     space_dir = REPOSITORY_ROOT / "artifacts" / "hf_space"
     space_dir.mkdir(parents=True, exist_ok=True)
@@ -1042,17 +917,7 @@ pinned: false
     )
     print("Uploaded index.html")
 
-    # 3. model_monitoring_report.html (Evidently standalone report)
-    if EVIDENTLY_HTML_PATH.exists():
-        api.upload_file(
-            path_or_fileobj=EVIDENTLY_HTML_PATH,
-            path_in_repo="model_monitoring_report.html",
-            repo_id=REPO_ID,
-            repo_type="space",
-        )
-        print("Uploaded model_monitoring_report.html")
-
-    # 4. STL decomposition figures
+    # 3. STL decomposition figures
     stl_dir = REPOSITORY_ROOT / "reports" / "generated" / "seasonal_decomposition"
     if stl_dir.exists():
         for stl_img in sorted(stl_dir.glob("*.png")):
