@@ -145,8 +145,9 @@ and [release contract](docs/PUBLIC_DEMO_RELEASE_CONTRACT.md).
 A live cloud demonstration portal is accessible on Hugging Face Spaces:
 - **Public Space:** [https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting](https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting)
 - **Direct WebApp:** [https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space](https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space)
-- **Evidently AI Monitoring Report:** [https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space/model_monitoring_report.html](https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space/model_monitoring_report.html)
-- **Executed Monitoring Notebook:** [notebooks/03_model_monitoring_evidently.ipynb](notebooks/03_model_monitoring_evidently.ipynb)
+- **Development Replay Monitoring Notebook:** [notebooks/03_model_monitoring_evidently.ipynb](notebooks/03_model_monitoring_evidently.ipynb)
+
+The corrective WP4 monitoring report is generated locally and is not published by this task.
 
 ## Repository structure
 
@@ -161,6 +162,28 @@ A live cloud demonstration portal is accessible on Hugging Face Spaces:
 | `plans/completed/` | Retained methodological specifications |
 | `configs/` | Versioned operational review input |
 | `data/`, `artifacts/`, `reports/` | Local ignored sources and generated outputs; see [layout](data/README.md) |
+
+## Development Replay Monitoring (WP4)
+
+From a clean Group 13 submission directory with the nine accepted Phase 7 artifacts listed in
+[data/README.md](data/README.md#development-replay-monitoring-wp4), install the locked environment
+and generate the report:
+
+```powershell
+uv sync --locked --extra dev --python 3.14
+uv run --locked python scripts/generate_monitoring_artifacts.py
+```
+
+The command writes an immutable run under
+`reports/generated/development_monitoring/<execution-id>/`; `current.json` points to the latest
+successful run. Open `model_monitoring_report.html` locally. It uses embedded SVG charts and needs
+no live Python service or external visualization package.
+
+The run uses precomputed development forecasts through 2015-07-03. It does not read raw/mixed-source
+data, protected outcomes, predictor artifacts, or Fit B, and it does not fit, recalibrate, or
+automatically retrain. Actual input-feature drift is unavailable because the authorized artifacts
+contain no origin-safe predictor values. The 15% degradation and three-valid-date human-review
+rules are illustrative course thresholds, not statistically validated operational rules.
 
 ## Current status and remaining deliverables
 
