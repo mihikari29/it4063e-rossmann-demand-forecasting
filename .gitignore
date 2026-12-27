@@ -66,6 +66,10 @@ reports/validation/**
 reports/eda/**
 .streamlit/secrets.toml
 
+# Private course-submission packages and supplied local templates
+/submission/
+/template/
+
 # Logs and temporary files
 *.log
 *.tmp

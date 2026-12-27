@@ -391,9 +391,11 @@ typed provider. Streamlit uses direct Python services. Start with controlled syn
 a public profile is explicit and never falls back to canonical local artifacts. Render is a
 candidate for assessment, without a selected host/service or purchase authority.
 
-The bundle/provider/API/dashboard are integrated; [current status](PROGRESS.md) records pending
-corrective review and closeout. [Milestone C](../plans/active/public-course-demo.md) still requires
-exact-content/rights/provenance, independent implementation/security review, resource/rollback and
+The bundle/provider/API/dashboard are integrated. The corrective independent Sol 6.1 acceptance
+is recorded in [PR #56](https://github.com/mihikari29/it4063e-rossmann-demand-forecasting/pull/56);
+formal Milestone B closeout remains pending. [Milestone C](../plans/active/public-course-demo.md)
+still requires exact-content/rights/provenance, independent implementation/security review,
+resource/rollback and
 specific owner approval for hosting, audience and window. No public listener, bundle publication,
 source-derived release, deployment or URL is authorized by this objective. Current localhost rules
 remain effective. Synthetic content proves interfaces/arithmetic, not Rossmann history, accuracy,

@@ -2,8 +2,8 @@
 
 **Integrated implementation; Milestone B closeout pending.** The controlled synthetic bundle,
 provider/services, FastAPI adapter and separate Streamlit dashboard are reviewed/integrated.
-Minor inventory-unit labels and regression-test corrections are integrated, but independent
-Sol 6.1 corrective acceptance and formal B closeout remain unrecorded. Milestone C is unauthorized.
+The independent corrective review recorded in [PR #56](https://github.com/mihikari29/it4063e-rossmann-demand-forecasting/pull/56)
+accepted the integrated correction; formal B closeout remains pending. Milestone C is unauthorized.
 
 ## Objective and remaining gates
 
@@ -15,11 +15,14 @@ to canonical Rossmann artifacts. Render is a candidate for assessment, without a
 | Milestone | Scope and exit evidence | State |
 |---|---|---|
 | A: offline release | Versioned deterministic bundle/manifest, bounded verifier, semantic/integrity/side-effect fixtures and independent Sol 6.1 review | Reviewed/integrated |
-| B: application profile | Pinned immutable provider, six typed services, separate synthetic API and five-screen dashboard, truthful labels and unavailable states | Integrated; corrective review and closeout pending |
+| B: application profile | Pinned immutable provider, six typed services, separate synthetic API and five-screen dashboard, truthful labels and unavailable states | Integrated; corrective review accepted; formal closeout pending |
 | C: staging/release | Approved exact content/rights/provenance, independent security review, resource/rollback plan, owner-approved pin, hosting/audience/window approval, external checks and shutdown record | Not authorized |
 
-Complete the pending independent Sol 6.1 review, then explicit B closeout. Prepare a concrete C
-release decision only under separate scope. Current applications remain localhost-only; this plan
+Record formal Milestone B closeout under its own scope. The local WP5-B offline candidate was
+integrity-reproduced but has outstanding independent-review findings concerning candidate verification,
+filesystem containment, and deployment staging/readiness. Its implementation remains outside main,
+and human visual acceptance remains pending. Further work is frozen. Prepare a C release decision
+only under separate scope. Current applications remain localhost-only; this plan
 permits no public listener, bundle publication, source-derived extraction, purchase, hosting or
 deployment. Synthetic-demo work is independent of real-data scenario/final evaluation approvals.
 
@@ -112,5 +115,6 @@ AI review and local visual acceptance do not establish human GitHub approval or 
 
 For release, specify the exact content and trusted pin, applicable rights, audience/window,
 host/resources, secret exclusions, recovery/rollback/shutdown and recorded external access checks.
-No live public URL exists. Broader monitoring, real scenario analysis and frozen final evaluation
-retain their separate [roadmap](../../docs/PROJECT_PLAN.md) dependencies and approvals.
+The existing static Hugging Face portal is separate from the proposed API/dashboard services;
+no approved public API/dashboard release exists. Broader monitoring, real scenario analysis and
+frozen final evaluation retain their separate [roadmap](../../docs/PROJECT_PLAN.md) dependencies and approvals.

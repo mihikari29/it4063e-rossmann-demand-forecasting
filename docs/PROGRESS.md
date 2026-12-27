@@ -9,13 +9,31 @@ implementation and review history.
 
 | Workstream | Completed evidence | Still incomplete |
 |---|---|---|
-| Analytics and local applications | Phases 0–12 complete: acquisition/validation, preparation/EDA, features, three-model comparison/selection, uncertainty, scenarios, inventory and local services/API/dashboard | Final course delivery (PDF report and presentation slides) |
-| Scenario comparison | Bounded WP1-C recovery from pinned accepted Phase 7 outputs through 2015-07-03: three origins, 38,553 common eligible rows, origin/horizon/block/weekday/Store tables, and reconciliation to the accepted Phase 7 comparison (`reports/scenario_analysis_summary.md`, `reports/generated/scenario_analysis/`) | Metadata membership is unsupported; WP1 L4 and independent Sol 6.1 review remain pending; final PDF and slide corrections remain outstanding |
-| Weekly STL | Completed on Rossmann development sales (Stores 1, 2, 3); components, store status, manifest, and 4-panel diagnostic plots exported to `reports/generated/seasonal_decomposition/` | None for course scope |
-| Controlled synthetic demo | Bundle, provider/services, FastAPI and Streamlit dashboard; public demonstration portal deployed and verified live on Hugging Face Spaces (`https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting`) | Render hosting release gate; local canonical runtime boundary unchanged |
+| Analytics and local applications | Phases 0–12 complete: acquisition/validation, preparation/EDA, features, three-model comparison/selection, uncertainty, scenarios, inventory and local services/API/dashboard | Hosted demo, historical Sales input for the packaged local application, and final course acceptance |
+| Scenario comparison | Bounded WP1-C recovery from pinned accepted Phase 7 outputs through 2015-07-03: three origins, 38,553 common eligible rows, origin/horizon/block/weekday/Store tables, and reconciliation to the accepted Phase 7 comparison (`reports/scenario_analysis_summary.md`, `reports/generated/scenario_analysis/`) | Metadata membership is unsupported; WP1 L4 and independent Sol 6.1 review remain pending |
+| Weekly STL | Historical project records describe completed development Sales decomposition for Stores 1, 2 and 3, including components, diagnostics and manifest | Original generated components, figures and manifest were unavailable during submission verification; no new decomposition or source read was performed |
+| Controlled synthetic demo | Integrated bundle, provider/services, FastAPI and Streamlit dashboard; corrective technical review accepted in [PR #56](https://github.com/mihikari29/it4063e-rossmann-demand-forecasting/pull/56). Existing Hugging Face portal is static and was reachable December 27, 2026. | Formal Milestone B closeout; local WP5-B candidate changes required after independent review; human visual acceptance, exact-content owner release, hosting and external acceptance remain pending |
 | Final evaluation | Synthetic Phase 13 M1-M3 issuance, input, and Fit B-shaped adapter fixtures; M4-A synthetic publication | July 4-31 execution remains unauthorized and unverified. Legacy July metrics reported elsewhere are not validated evaluation results. M4-B/C, M5-M8, custody, review, and separate rehearsal/release gates remain open |
-| Reporting/public delivery | Development evidence, local demonstration, and live Hugging Face Space portal remain available. WP4 now has a local development replay report and executable notebook; it has not been published. | Final PDF report and presentation slides; independent WP4 implementation review |
+| Reporting/public delivery | Corrected 23-page report and 19-slide presentation; verified private course archive at the earlier analytical snapshot. WP4 has a reproducible local replay report and executable notebook. | Instructor submission blocked by deployment and originality requirements; course extension omissions, independent WP4 review and other release gates remain open |
 | Development replay monitoring (WP4) | The exact nine-file Phase 7 loader verified 46,830 Store-date rows across 1,115 Stores and 38,553 common eligible observations (25,116 reference; 13,437 current). All three candidates had 100% availability. Phase 7 reconciliation passed for 47,670 common metric rows. | Independent review of the local implementation and generated evidence |
+
+## Frozen submission evidence
+
+The December 27, 2026 closeout verified the private course archive against the source snapshot
+`46a4420f26040d296ad3ccf6d8f9510b2fc8f56f`. Its corrected report and Beamer presentation are
+available as rendered [deliverables](../README.md#verified-course-reporting-materials). The archive
+contains the pinned nine Phase 7 and six Phase 10 inputs, additional verified development artifacts,
+editable report/slide masters and generated evidence. Scenario analysis, inventory impact and
+bounded monitoring replay reproduced successfully. The focused locked verification passed 229 tests;
+the archive extraction, checksums and document visual checks passed. The packaged canonical application
+served the supported analytical views, with historical Sales unavailable because mixed-source history
+was excluded.
+
+The archive is intentionally local and immutable at its stated revision. The course submission
+remains blocked: live API/interactive dashboard and team-only code authorship requirements are unmet
+or unestablished with no instructor-approved exception. Weather-sensitivity and perishability fields
+remain unimplemented. Independent WP1/WP4 review, unavailable STL originals and protected final
+evaluation remain open. The development freeze grants no new execution or release authority.
 
 ## WP4 development replay findings
 
@@ -252,7 +270,7 @@ published case metrics and 18 family/variant groups. Both reference cost increas
 by higher shortfall penalties, with slightly lower holding cost and lower value fill rates. The
 `demand_slump` reference family has a small simulated holding-cost benefit with full fill under
 both policies. The generated JSON, case/family CSVs and provenance manifest support independent
-review. The existing report and slides still require correction using this evidence.
+review. The corrected course report and slides retain these reconciled adverse findings.
 
 For baseline/forecast at synthetic base, terminal stock is 8.830303m/7.551179m, terminal pipeline
 292.442932m/274.096540m, stock-cost exposure 6.155105m/5.259219m and outstanding procurement
