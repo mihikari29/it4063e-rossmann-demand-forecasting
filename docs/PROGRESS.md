@@ -29,8 +29,15 @@ the archive extraction, checksums and document visual checks passed. The package
 served the supported analytical views, with historical Sales unavailable because mixed-source history
 was excluded.
 
-The archive is intentionally local and immutable at its stated revision. The course submission
-remains blocked: live API/interactive dashboard and team-only code authorship requirements are unmet
+The contribution-only revision records the overall shares confirmed by all five members,
+identifies the representative-designated project lead, and distinguishes the earlier confirmed
+workstreams from proposed responsibilities. Only report page 6 changed; the 23-page report and
+19-slide presentation remain within the original limits. The regenerated private archive retains
+all 308 files, with 307 SHA-256 checks passing after fresh extraction and unchanged analytical
+source and evidence. The group elected to submit this frozen package with disclosed limitations.
+
+The archive remains local, with its analytical source pinned at the stated revision. Instructor
+compliance remains blocked: live API/interactive dashboard and team-only code authorship requirements are unmet
 or unestablished with no instructor-approved exception. Weather-sensitivity and perishability fields
 remain unimplemented. Independent WP1/WP4 review, unavailable STL originals and protected final
 evaluation remain open. The development freeze grants no new execution or release authority.

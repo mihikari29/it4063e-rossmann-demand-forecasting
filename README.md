@@ -206,8 +206,11 @@ NOT APPROVED**.
 The corrected 23-page report and 19-slide deck describe the verified analytical snapshot at
 `46a4420f26040d296ad3ccf6d8f9510b2fc8f56f`. The private course archive and its editable LaTeX
 masters, original evidence and integrity manifest were prepared and verified locally. The archive
-remains pinned to that source revision. The report and deck disclose limitations, AI assistance,
-and the incomplete public deployment. The instructor submission remains blocked pending disposition
+remains pinned to that source revision. The revised report records the contribution shares
+confirmed by all five members (30%, 25%, 15%, 15%, 15%) and distinguishes earlier
+confirmed workstreams from proposed responsibilities. The report and deck disclose limitations,
+AI assistance, and the incomplete public deployment. The group has elected to submit the frozen package with
+disclosed limitations. Instructor compliance remains blocked pending disposition
 of the mandatory live-service and team-authored-code requirements; weather and perishability
 extension fields also remain unimplemented.
 
