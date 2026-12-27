@@ -2,7 +2,8 @@
 
 The [proposal](PROPOSAL.md) defines the eight course modules. [Progress and results](PROGRESS.md)
 records completed work; [decisions](DECISIONS.md) fixes the accepted methods. This roadmap describes
-remaining deliverables and dependencies without authorizing their execution.
+remaining deliverables and dependencies without authorizing their execution. Development is frozen;
+the verified local submission is blocked pending instructor disposition of outstanding requirements.
 
 ## Remaining delivery roadmap
 
@@ -11,11 +12,11 @@ remaining deliverables and dependencies without authorizing their execution.
 | Required | Safe analytical inputs | Approved source, named operator/custody procedure, preparation, independent verification and exact external bindings for each purpose | Specify and approve the real-input operation before any mixed-source read/hash. Fixture decoders cannot be used for real sources. |
 | Required | Store-level scenario comparison | [Scenario plan](../plans/active/wp1-scenario-forecast-evaluation.md); three frozen candidates, same development origins/common rows, coverage, support and failure accounting; reviewed interpretation | Authorize real inputs and analysis separately. Volume cohorts, competition bins and other new strata need their own accepted definitions. |
 | Required | Frozen final evaluation | [Final-evaluation plan](../plans/active/phase-13-sequential-final-evaluation.md); immutable issue-before-reveal records, two H14 blocks, LightGBM and contextual Seasonal Naive, scores/uncertainty/availability/monitoring | M4-A synthetic publication integrated; separately authorize M4-B release journal and M4-C checkpoint/recovery integration. M5–M8 remain outstanding. Real-input approval/provenance/custody and bindings, measured/approved resources, development rehearsal, mechanical staging and chronological analytical release retain separate gates |
-| Required | Public API and dashboard | [Demo plan](../plans/active/public-course-demo.md); shared immutable approved bundle, two reachable read-only URLs, truthful synthetic labels, bounded queries and external release/shutdown checks | Independent Sol 6.1 corrective review and Milestone B closeout, then Milestone C exact-content/rights/security/resource/rollback/hosting/audience/window and owner release approval |
+| Required | Public API and dashboard | [Demo plan](../plans/active/public-course-demo.md); shared immutable approved bundle, two reachable read-only URLs, truthful synthetic labels, bounded queries and external release/shutdown checks | Corrective review of the integrated implementation accepted; formal Milestone B closeout and WP5-B candidate changes remain pending. Milestone C requires exact-content/rights/security/resource/rollback/hosting/audience/window and owner release approval |
 | Required | Monitoring and human retraining review | Report/dashboard covering data quality, characteristics, delayed forecast performance and simulated business metrics; explicit populations, denominators and unavailable states | Implement the selected descriptive final-replay method only within its milestone. Broader numeric triggers need a separate approved development-only design and validation. |
 | Required | Inventory interpretation | Matched monetary service/cost/sensitivity results with missingness and terminal exposure; retain adverse development findings | Final evidence requires two independent origin-frozen H14 episodes and their resource/release gates. No rolling suffix calibration or new policy is implied. |
-| Required | Final report, slides and demonstration | Reproducible source, complete dictionary/evidence index, PDF, presentation and demo; reviewed claims and human ownership/AI disclosure | Draft structure now; finalize conclusions after reviewed scenario/final/monitoring evidence and list only actual authorized URLs. |
-| Supporting | Weekly STL evidence | [Custodian runbook](CC-02D_CUSTODIAN_RUNBOOK.md); authorized development-only input, checked decomposition/components/figures and reviewed descriptive findings | Pending focused independent Sol 6.1 readiness review, then separate source access, preparation, verification/binding, provider loading, STL execution and findings-publication approvals |
+| Required | Final report, slides and demonstration | Reproducible source, complete dictionary/evidence index, PDF, presentation and demo; reviewed claims and human ownership/AI disclosure | Corrected report/slides and private archive verified at the earlier analytical revision. Instructor disposition of mandatory live services, originality and omitted extension fields remains outstanding. |
+| Supporting | Weekly STL evidence | [Custodian runbook](CC-02D_CUSTODIAN_RUNBOOK.md); authorized development-only input, checked decomposition/components/figures and reviewed descriptive findings | Historical Stores 1–3 completion recorded; original components, figures and manifest unavailable in the prepared package. Any new source access or reproduction requires separate authorization. |
 | Supporting | Reproducibility and quality | Locked fixtures, consistent usage/contracts, working links and original immutable provenance for each deliverable | Audit affected evidence without regenerating historical artifacts for cosmetic changes. |
 
 “Required” identifies course delivery. A supporting safeguard remains mandatory for its affected
@@ -59,7 +60,9 @@ services/API/dashboard. Their reusable methods remain in the [decisions](DECISIO
 [field contracts](DATA_DICTIONARY.md) and retained [method specifications](../plans/completed/).
 M1–M3 and M4-A synthetic fixture slices are integrated; scoped M3/M4-A technical closeouts are
 complete. Overall M4 is incomplete: M4-B/C remain unimplemented and unauthorized; M5–M8 remain
-outstanding. Phase 13 remains PLANNED / NOT APPROVED. Phase 14 delivery is incomplete.
+outstanding. Phase 13 remains PLANNED / NOT APPROVED. Phase 14 reporting materials are prepared
+and verified locally. Overall course delivery remains blocked;
+no submission upload or public application release is established.
 
 Follow the [workflow](WORKFLOW.md) for proportionate checks and review. Keep active plans until
 required review, integration and explicit closure; the roadmap grants no source, execution,

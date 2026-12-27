@@ -8,7 +8,7 @@ project combines descriptive, predictive and prescriptive analytics in a reprodu
 
 [Proposal](docs/PROPOSAL.md) · [Results and status](docs/PROGRESS.md) ·
 [Remaining deliverables](docs/PROJECT_PLAN.md) — [Data Dictionary](docs/DATA_DICTIONARY.md) ·
-[Live Demo](https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting)
+[Static Demo Portal](https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting)
 
 ## Business problem and objectives
 
@@ -140,14 +140,18 @@ and an independently supplied `ROSSMANN_DEMO_MANIFEST_SHA256` pin. Its controlle
 examples demonstrate interface behavior only. See the [demo plan](plans/active/public-course-demo.md)
 and [release contract](docs/PUBLIC_DEMO_RELEASE_CONTRACT.md).
 
-### Public Cloud Demonstration (Hugging Face Spaces)
+### Static demonstration portal (Hugging Face Spaces)
 
-A live cloud demonstration portal is accessible on Hugging Face Spaces:
+The existing Hugging Face Space is a static portal. Its page and static endpoint returned HTTP 200
+on December 27, 2026. The separately governed FastAPI and interactive Streamlit services remain
+localhost applications pending approved public release. Recorded portal links:
+
 - **Public Space:** [https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting](https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting)
-- **Direct WebApp:** [https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space](https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space)
+- **Static endpoint:** [https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space](https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space)
 - **Development Replay Monitoring Notebook:** [notebooks/03_model_monitoring_evidently.ipynb](notebooks/03_model_monitoring_evidently.ipynb)
 
-The corrective WP4 monitoring report is generated locally and is not published by this task.
+The corrective WP4 monitoring report is generated locally; its notebook and instructions are
+available in the repository. No public API/Streamlit release is established by the static portal.
 
 ## Repository structure
 
@@ -187,15 +191,26 @@ rules are illustrative course thresholds, not statistically validated operationa
 
 ## Current status and remaining deliverables
 
-The development analytics and local application core (Phases 0–12) are complete. Fixture-only
-scenario support and the synthetic API/dashboard are integrated. Independent corrective review
-and synthetic-demo closeout remain pending. Phase 13 input, issuance and uncertainty/target
-fixtures are integrated, but final evaluation remains **PLANNED / NOT APPROVED**.
+The development analytics and local application core (Phases 0–12) are complete. The accepted
+synthetic API/dashboard are integrated; formal Milestone B closeout remains pending. The offline
+WP5-B release candidate has outstanding independent-review findings and remains outside the integrated
+implementation. Phase 13 fixture slices are integrated; real final evaluation remains **PLANNED /
+NOT APPROVED**.
 
-WP1-C has bounded development scenario evidence from accepted cached Phase 7 outputs. Metadata
-scenario analysis and WP1 L4 acceptance remain incomplete. Remaining course work includes
-supplementary STL findings, the frozen final replay and monitoring, public API/dashboard release,
-corrections to the final PDF and slides, and the demonstration. Public URLs are a gated future objective;
-**no public deployment exists**. Current applications stay on localhost. The
-[roadmap](docs/PROJECT_PLAN.md) lists dependencies and approvals. Team ownership review and
-course-required AI-assistance disclosure remain part of delivery.
+### Verified course reporting materials
+
+- [Detailed report (PDF)](reports/deliverables/Rossmann_Demand_Forecasting_Final_Report.pdf)
+- [Presentation (PDF)](reports/deliverables/Rossmann_Demand_Forecasting_Presentation.pdf)
+- [Presentation (PPTX compatibility copy)](reports/deliverables/Rossmann_Demand_Forecasting_Presentation.pptx)
+
+The corrected 23-page report and 19-slide deck describe the verified analytical snapshot at
+`46a4420f26040d296ad3ccf6d8f9510b2fc8f56f`. The private course archive and its editable LaTeX
+masters, original evidence and integrity manifest were prepared and verified locally. The archive
+remains pinned to that source revision. The report and deck disclose limitations, AI assistance,
+and the incomplete public deployment. The instructor submission remains blocked pending disposition
+of the mandatory live-service and team-authored-code requirements; weather and perishability
+extension fields also remain unimplemented.
+
+Development is frozen. Metadata scenario membership, independent WP1/WP4 acceptance, unavailable
+original STL outputs, protected final evaluation and release gates remain open. Current services
+stay on localhost. The [roadmap](docs/PROJECT_PLAN.md) records the remaining boundaries.
