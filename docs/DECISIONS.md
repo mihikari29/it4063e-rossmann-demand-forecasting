@@ -440,3 +440,74 @@ cloud preview and production publication require their applicable separate autho
 artifact availability does not establish redistribution rights. The static Hugging Face portal is
 retired only after a successful replacement and separate owner authorization. The project owner confirms that the instructor permits AI-assisted development and does not require a separate AI-assistance declaration. This is owner-reported and has not been independently verified.
 Independent review and human acceptance remain outstanding.
+
+## ADR-032 — Trusted-Local Development Preparation for F03
+
+**Accepted for the owner-authorized F03–F08 execution task (2026-12-29).** F03-A may prepare the
+minimum Rossmann `Store`, `Date`, and `Sales` projection required for the accepted weekly STL
+diagnostic. F03-B may prepare target-keyed `Promo`, `StateHoliday`, and `SchoolHoliday` values plus
+static `StoreType` and `Assortment` metadata for exact-key retrospective group comparisons. Use
+only the documented official Kaggle snapshot when its local presence and access rights are
+established. Development projections and every analytical input stop at **2015-07-03**; protected
+outcomes from 2015-07-04 through 2015-07-31 must not enter F03 outputs, metrics, tuning, or decisions.
+
+For this bounded local work, trust the owner-authorized operator and local machine. Apply a small,
+reproducible date/field projection, validate keys and domains, record source identity and output
+provenance in ignored local artifacts, and preserve immutable raw files. The F03 task is the
+required preparation, loading, and analysis authorization; it replaces the CC-02D and WP1 packet,
+external binding, delegated custodian, isolated worker, and repeated access-review steps for this
+development-only scope. These controls are not required to run the accepted F03 methods locally.
+
+Metadata strata are retrospective conditional groupings, not claims that each covariate was known
+at the forecast origin and not causal effects. This decision does not authorize protected-period
+analysis, Phase 13 execution, model or policy selection from protected outcomes, public release of
+source-derived artifacts, or redistribution of Rossmann data. Public model/history/content rights
+and the separate Vercel release gates remain in force. If the documented source or rights cannot be
+verified, stop that source-dependent analysis and report the missing input or permission.
+
+## ADR-033 — Matched Cross-Model Synthetic Inventory Diagnostic
+
+**Accepted for the owner-authorized F03-C work (2026-12-29).** Compare the three frozen Phase 7
+forecast paths on the same supported Phase 9 synthetic Store-origin scenarios, synthetic demand
+draws, opening schedules, lead times, initial inventory, cost inputs, and inventory-engine event
+rules. Use the existing Phase 10 `build_policy_targets` and `simulate_case` arithmetic. Each model
+arm uses its point forecast routed through the same synthetic opening schedule, an origin-frozen
+protection period `P = L + R`, and a zero uncertainty buffer. The accepted historical-mean baseline
+is paired with each model arm under the same scenario inputs.
+
+The zero-buffer comparison is required because accepted Phase 8 uncertainty is frozen for the
+selected LightGBM candidate only. It makes this a point-forecast inventory diagnostic, not a
+comparison of independently calibrated service policies. Report value fill, positive-demand
+stockout rate, completed positive-demand receipt-cycle service, simulated holding-plus-shortfall
+cost, holding/shortfall components, orders, and support. Preserve unavailable episodes and use only
+matched complete episodes for paired aggregates. All inventory, demand, cost, and service values
+remain simulated retail-equivalent assumptions; do not infer physical quantities, realized
+Rossmann inventory, nominal service guarantees, causal savings, or a replacement model winner.
+
+Keep this F03-C evidence separate from immutable Phase 10 canonical runs. Do not retrain, tune,
+reselect models, alter Phase 8 uncertainty, inspect protected July outcomes, or change the frozen
+Phase 9 draws. The existing inventory engine remains authoritative for arithmetic; the new
+point-only arm is a separately identified diagnostic.
+
+## ADR-034 — Local June 19 Recursive Inference Profile
+
+**Accepted for owner-authorized F04-A/F05 local implementation (2026-12-29).** Reuse only the
+manifest-pinned Phase 7 validation_3 LightGBM Booster, frozen configuration, ordered 29-predictor
+contract, existing feature pipeline, categorical adapter, and recursive prediction core. The
+inference artifact uses a local history projection ending at the June 19, 2015 model origin and
+static Store predictor metadata from the documented official `store.csv` snapshot. Every request
+must supply a supported Store, the June 19 origin, H1–H14, future Promo/StateHoliday/SchoolHoliday
+assumptions, and a separate Open routing schedule. Open never reaches feature construction; unknown
+Open remains unknown operational output. Future actual Sales, Customers, and Customers-derived
+values never reach inference, and requests never train or refit a model.
+
+Use the Booster's embedded ordered categorical vocabularies and verify their hashes against the
+accepted Phase 7 manifest. Arbitrary user planning assumptions do not inherit Phase 8 interval
+calibration or Phase 10 inventory buffers. Return those values as unavailable unless the request
+matches an explicitly supported saved issuance; do not adapt or relabel frozen uncertainty.
+Precomputed forecasts and the new recursive path remain separate API modes.
+
+This decision authorizes local development preparation and localhost inference only. It does not
+authorize redistribution of the Booster, history, Store metadata, forecasts or derived outputs;
+public Vercel content, model, API and hosting remain subject to the existing rights, security,
+resource, review and owner-release gates. The protected July outcomes remain excluded.

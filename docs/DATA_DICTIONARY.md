@@ -190,8 +190,9 @@ authorized.
 The generated field counts, shelf-life distribution, missing and invalid-value counts, schema and
 artifact hashes are recorded in the local run manifest. These are properties of the deterministic
 synthetic roster, not empirical Rossmann estimates. Preserve paired comparisons by joining the same
-one-row-per-Store sidecar in every scenario; do not redraw context by family or replicate. F03 has
-not been started.
+one-row-per-Store sidecar in every scenario; do not redraw context by family or replicate. Local
+F03-A/B/C results use separate cutoff-bound projections and a matched synthetic diagnostic; they
+do not change Phase 9 generation rules.
 
 ## E. Approved Phase 10 Inventory Decision and Evaluation Outputs
 
@@ -256,6 +257,32 @@ boundaries, forecast-refresh cadence, supported review dates, terminal-state han
 comparisons, and KPI denominators. Both must be locked before the authorized
 final replay. Historical Sales is held unchanged across policies; synthetic stress paths remain
 separate, and results cannot establish actual Rossmann savings or stockout rates.
+
+## F. Local F03 and F04 Inference Fields
+
+The fields in this section describe the owner-authorized local development analysis and bounded
+June 19 inference profile. They do not change the frozen Phase 7 predictor contract or authorize
+public release.
+
+| Name | Type / unit | Meaning | Domain / missingness | Source and availability | Interpretation |
+|---|---|---|---|---|---|
+| `forecast_origin` | ISO date | Date at which local inference history stops | Only `2015-06-19` | Pinned Phase 7 validation_3 Booster; fixed by ADR-034 | Model origin, not an arbitrary refit date |
+| `Promo` | Integer indicator | User-supplied future promotion assumption | 0 or 1; one per horizon date | Request input | Planning assumption, not observed future promotion |
+| `StateHoliday` | Category code | User-supplied holiday assumption | `0`, `a`, `b`, or `c`; one per horizon date | Request input | Supported source codes; user plan, not future actual data |
+| `SchoolHoliday` | Integer indicator | User-supplied school-holiday assumption | 0 or 1; one per horizon date | Request input | Planning assumption, not observed future value |
+| `Open` routing schedule | Nullable integer | Operational routing after raw prediction | 0, 1 or null; one per horizon date | User request | Open is not a predictor; null stays unknown |
+| `raw_forecast` | Float; monetary Sales turnover | Recursive LightGBM output before opening-schedule routing | Value or unavailable | Pinned model and origin-censored history; earlier same-run predictions feed later horizons | Forecast turnover, not physical demand or SKU quantity |
+| `operational_forecast` | Nullable float; monetary turnover value | Raw prediction routed by requested Open schedule | 0 for known closure, raw value for known open, null for unknown | Derived after raw prediction | Unknown Open is not silently filled |
+| `forecast_available` | Boolean | Whether the engine produced a supported raw value for that Store-date | True or false | Recursive feature/prediction path | Does not assert an observed Sales outcome is available |
+| `uncertainty.state` | Status | Whether applicable interval information is available | `unavailable` for arbitrary planning assumptions | Phase 8 calibration is not adapted | No interval or nominal coverage claim |
+| `inventory_recommendation.state` | Status | Whether an approved buffer/policy profile is available | `unavailable` for arbitrary planning assumptions | No request-time policy fit | No replenishment claim |
+| `ObservedSales`, `Trend`, `Seasonal`, `Residual` | Float; monetary turnover | Robust weekly STL descriptive components | 112 contiguous observations for Stores 1–3 | F03-A through 2015-07-03 | Retrospective decomposition; no forecast, causal or gap-filling claim |
+| `mape_percent` | Float; percentage points | Mean absolute percentage error on positive actual Sales | Null when unavailable; zero actuals excluded | F03-B exact-key common eligible group, H1–H14, and each accepted forecast origin | Distinct from WAPE ratio; sparse horizon support is reported with each value |
+
+F03-B metadata values are retrospective labels from the local projection. `StoreType`, `Assortment`
+and holiday/promotion membership do not assert that each value was known at every forecast origin.
+F03-C inventory fields are synthetic retail-turnover-equivalent values and cost proxies. They are
+not observed physical inventory, actual procurement or realized savings.
 
 ## Validation Notes
 

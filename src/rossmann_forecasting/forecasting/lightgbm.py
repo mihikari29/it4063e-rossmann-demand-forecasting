@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
@@ -504,6 +505,7 @@ def recursive_lightgbm_forecasts(
     forecast_origin: str | pd.Timestamp,
     model: FittedLightGBM,
     forecast_horizon: int = 14,
+    progress_callback: Callable[[Mapping[str, Any]], None] | None = None,
 ) -> pd.DataFrame:
     """Build label-free recursive raw paths using a fit from the same or an earlier origin."""
 
@@ -642,6 +644,14 @@ def recursive_lightgbm_forecasts(
                         raise InvalidFeatureSchema(
                             "Recursive predictor order differs from contract."
                         )
+                    if progress_callback is not None:
+                        progress_callback(
+                            {
+                                "event": "feature_construction_completed",
+                                "horizon": horizon,
+                                "feature_rows": len(feature_rows),
+                            }
+                        )
                 except CategoricalAdapterIncompatibility:
                     for store in usable_stores:
                         step_reasons[store] = "categorical_adapter_incompatibility"
@@ -745,6 +755,20 @@ def recursive_lightgbm_forecasts(
 
         if new_recursive_predictions:
             history_cache.append_predictions(pd.DataFrame(new_recursive_predictions))
+        if progress_callback is not None:
+            completed = [row for row in path_rows if row["horizon"] == horizon]
+            progress_callback(
+                {
+                    "event": "horizon_completed",
+                    "horizon": horizon,
+                    "forecast_available_rows": sum(
+                        bool(row["forecast_available"]) for row in completed
+                    ),
+                    "unavailable_rows": sum(
+                        not bool(row["forecast_available"]) for row in completed
+                    ),
+                }
+            )
 
     path = pd.DataFrame(path_rows)
     if path.duplicated(["Store", "forecast_origin", "Date"]).any():

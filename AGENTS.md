@@ -75,12 +75,21 @@ task authorizes it; preserve its approved `$...$` inline-math formatting.
 - Preserve the selected LightGBM recipe, frozen daily/cumulative uncertainty distinction and
   ADR-025/026's two independent origin-frozen inventory episodes. No continuous rolling inventory,
   actual SKU procurement, nominal service guarantee or adaptive final-test retraining is implied.
+- The separately identified F03-C cross-model inventory diagnostic follows ADR-033: use the
+  existing engine with matched Phase 9 synthetic inputs and zero-buffer point targets. It does not
+  replace or revise canonical Phase 10 results.
 
 ## Data access and public release
 
-- A mixed source containing protected outcomes requires its separate authorized preparation/custody
-  procedure before reads or hashes; a projection, manifest, receipt or binding grants no permission.
-  Restricted WP1 fixture support is not a real-source path; use ADR-029 and the relevant active plan.
+- The owner-authorized local F03 development preparation in ADR-032 governs its bounded source
+  reads/hashes through 2015-07-03. Outside that scope, a mixed source containing protected outcomes
+  still requires its applicable authorized preparation/custody procedure; a projection, manifest,
+  receipt or binding grants no permission. Restricted WP1 fixture support remains fixture-only;
+  use ADR-029 and the relevant active plan for other real-source operations.
+- ADR-034 permits only local June 19 recursive inference from the pinned validation_3 Booster, an
+  origin-censored history and static predictor metadata. User planning assumptions remain separate
+  from Open routing; arbitrary on-demand scenarios do not inherit saved uncertainty or inventory
+  buffers. The decision does not authorize public model, history or metadata release.
 - ADR-024 keeps the existing app on localhost until a separately authorized release. ADR-030's
   future API/dashboard URLs do not authorize listeners, hosting, purchases, bundle publication or
   deployment. Preserve exact-content/rights/provenance, security, resource and owner-release gates.

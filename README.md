@@ -57,12 +57,12 @@ Verified evidence + approved model/history → shared Python services → FastAP
 Precomputed evidence + bounded on-demand recursive inference
 ```
 
-The approved future Observatory targets seven screens: Overview, Data Explorer, EDA Explorer,
-Forecast Lab, Model Comparison, Inventory Simulator and Monitoring Center. It retains precomputed
-evidence alongside actual request-time inference, using the verified June 19, 2015 model and an
-approved Store allowlist when artifact rights and integrity checks pass. Forecast progress must track
-backend events. Inventory results use validated project arithmetic. Monitoring labels its historical
-replay and evidence population.
+The local Observatory now implements seven screens: Overview, Data Explorer, EDA Explorer,
+Forecast Lab, Model Comparison, Inventory Simulator and Monitoring Center. It combines saved
+evidence with actual request-time inference from the verified June 19, 2015 LightGBM model.
+Forecast progress follows backend events. The current inventory screen retrieves saved synthetic
+comparisons; it does not recalculate user-edited policies. Missing EDA evidence stays visibly
+unavailable. Monitoring labels its historical development replay and evidence population.
 
 The target uses separate Vercel projects for FastAPI and the interactive frontend. This is an
 architecture objective, not an implementation or deployment claim. The existing Streamlit app and
@@ -83,10 +83,20 @@ in [results](docs/PROGRESS.md). Three late-season Friday origins, sparse Sundays
 errors and synthetic operating assumptions limit generalization. No final-period results or
 production/service guarantees are available.
 
-Bounded WP1-C scenario evidence reuses the pinned Phase 7 development forecasts through
-2015-07-03. The 38,553 common eligible rows support horizon, weekday, and descriptive Store
-comparisons. Promo, StoreType, Assortment, StateHoliday, and SchoolHoliday membership is not
-verified in the authorized artifacts; see the [scenario evidence and reproduction guide](data/README.md#bounded-scenario-evidence-wp1-c).
+Bounded WP1-C evidence reuses the pinned Phase 7 development forecasts through 2015-07-03 for
+horizon, weekday and descriptive Store comparisons. Separately, owner-authorized F03 work prepared
+exact-key Promo, StoreType, Assortment, StateHoliday and SchoolHoliday groupings and completed
+weekly STL for Stores 1–3. Its metadata population reconciles 46,830 observed membership keys to
+38,553 common eligible metric rows, with MAPE by forecast horizon and origin (H2/H9 have only 97/96
+common rows under accepted forecast availability). The local EDA view also exposes descriptive
+28-lag observed-Sales autocorrelation and an STL-residual review screen. The matched F03-C inventory
+diagnostic uses the same 80 Phase 9
+synthetic scenario draws for all three frozen forecast methods and both policies, with zero
+uncertainty buffer across eight operating families, with 11,150 matched complete episodes per
+model and family. In `synthetic_base`, forecast-policy cost versus the historical-mean target was
+73.27% higher for LightGBM, 13.44% higher for Holt-Winters and 26.52% lower for Seasonal Naive.
+These results remain local; inventory values are simulated retail-turnover equivalents, not
+realized savings. See the [F03 reproduction guide](data/README.md#owner-authorized-local-development-analysis-f03).
 
 The F02 synthetic Store-context sidecar has a separate reproducible EDA command:
 
@@ -129,15 +139,15 @@ for the input provenance, output tables and portability requirements.
 
 ## API and dashboard usage
 
-For the canonical local applications:
+For the saved-evidence API and existing Streamlit application:
 
 ```powershell
 uv run --locked --extra api python -m uvicorn rossmann_forecasting.app.api:app --host 127.0.0.1 --port 8000
 uv run --locked --extra dashboard streamlit run streamlit_app.py
 ```
 
-Run each in its own terminal; stop with **Ctrl+C**. The dashboard binds to
-`http://127.0.0.1:8501`. The API exposes seven GET routes:
+Run each in its own terminal; stop with **Ctrl+C**. The Streamlit dashboard binds to
+`http://127.0.0.1:8501`. The API exposes saved-evidence routes and a separate local inference profile:
 
 | Route | Purpose |
 |---|---|
@@ -148,11 +158,38 @@ Run each in its own terminal; stop with **Ctrl+C**. The dashboard binds to
 | `/api/v1/uncertainty` | Daily intervals and cumulative bounds |
 | `/api/v1/model-comparison` | Development model metrics |
 | `/api/v1/inventory` | Saved simulated policy comparisons |
+| `/health/ready` | Local inference readiness |
+| `/api/v1/inference/status` | Pinned June 19 model status |
+| `/api/v1/inference/store-catalog` | Static local Store metadata |
+| `/api/v1/inference/history` | Store history censored at June 19 |
+| `/api/v1/eda/stl` | Robust weekly STL components for Stores 1–3 |
+| `/api/v1/eda/metadata-scenarios` | Exact-key retrospective comparison groups |
+| `/api/v1/eda/cross-model-inventory` | Hash-pinned matched synthetic model and inventory comparisons |
+| `/api/v1/eda/synthetic-context` | Accepted synthetic Store-context cross-tab |
+| `/api/v1/monitoring/replay` | Frozen development monitoring replay |
+| `POST /api/v1/on-demand/forecast` | Actual recursive local inference |
+| `POST /api/v1/on-demand/forecast/stream` | Newline-JSON inference events and result |
+
+Run the React Observatory separately against the local API:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. Use `VITE_API_BASE` only for a separately approved local API
+address. Both services stay on loopback. The POST inference route supports Store 1–1,115,
+June 19, 2015 origin and H1–H14; each request supplies Promo, StateHoliday, SchoolHoliday and
+Open routing arrays. Raw Sales is returned before Open routing. Custom plans have no Phase 8
+uncertainty calibration or Phase 10 inventory buffer and receive explicit unavailable states.
+OpenAPI is available at `http://127.0.0.1:8000/docs`.
 
 For example, request
 `http://127.0.0.1:8000/api/v1/forecasts?store_id=1&forecast_origin=2015-06-19`.
 Canonical artifacts are ignored and unavailable in a fresh checkout; dependent routes return
-sanitized `503` responses while health remains available. See the
+sanitized `503` responses while health remains available. Local F03/F04 evidence and model files
+are not approved for public redistribution. See the
 [local application guide](docs/LOCAL_APPLICATION.md) for requirements and recovery.
 
 The separate `demo_streamlit_app.py` requires both `ROSSMANN_DEMO_PROFILE=controlled_synthetic_demo`

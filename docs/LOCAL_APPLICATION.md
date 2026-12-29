@@ -30,6 +30,10 @@ without HTTP loopback. It does not train/infer, simulate, regenerate data, cache
 or access the inventory ledger. No uploads, filesystem browsing, raw/manifest/model downloads,
 credentials or protected outcomes are exposed.
 
+The separate React Observatory is also available locally. It has seven screens and calls the
+FastAPI service. Its Forecast Lab uses actual request-time inference. The Inventory Simulator
+retrieves accepted saved synthetic results; custom parameter re-simulation is not exposed.
+
 | GET route | Required query fields | Optional bounded filters |
 |---|---|---|
 | `/health` | None | None |
@@ -39,6 +43,48 @@ credentials or protected outcomes are exposed.
 | `/api/v1/uncertainty` | `store_id`, `forecast_origin`, `fit_id` | None |
 | `/api/v1/model-comparison` | None | `candidate_id`, `population`, `scope`, `validation_window`, `horizon`, `store_id`, `metric`, `limit` |
 | `/api/v1/inventory` | `case_id` | `store_id` |
+
+The Observatory uses these additional routes:
+
+| Route | Method | Purpose |
+|---|---|---|
+| `/health/ready` | GET | Check local model-bundle readiness |
+| `/api/v1/inference/status` | GET | Read pinned model status |
+| `/api/v1/inference/store-catalog` | GET | Read local Store metadata |
+| `/api/v1/inference/history` | GET | Read history through 2015-06-19 |
+| `/api/v1/eda/stl` | GET | Read Stores 1–3 weekly STL components, 28-lag descriptive ACF and residual review candidates |
+| `/api/v1/eda/metadata-scenarios` | GET | Read exact-key development comparisons with support, forecast availability and MAPE |
+| `/api/v1/eda/cross-model-inventory` | GET | Read hash-pinned F03-C matched synthetic model and inventory comparisons |
+| `/api/v1/eda/synthetic-context` | GET | Read the synthetic F02 cross-tab |
+| `/api/v1/monitoring/replay` | GET | Read the frozen development replay |
+| `/api/v1/on-demand/forecast` | POST | Run bounded recursive inference |
+| `/api/v1/on-demand/forecast/stream` | POST | Stream real backend events and result as NDJSON |
+
+Use `dimension=horizon&scope=pooled` for horizon groups H1–H14, with the optional `horizon`
+filter for one horizon. Use `dimension=all&scope=origin` for the three forecast-origin summaries.
+MAPE is returned in percentage points and excludes zero actual Sales; its positive-actual
+denominator is included separately. Horizon support varies where accepted candidate forecasts are
+unavailable. The STL ACF is descriptive and retains trend and weekly structure; residual-screen
+rows are review candidates and are not labeled as source-data errors.
+
+To start the React frontend, keep the API running in its own terminal and then run:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. The default browser API address is `http://127.0.0.1:8000`;
+`VITE_API_BASE` may point to a different explicitly approved local address. The Vite process and
+API stay bound to loopback. OpenAPI is available at `http://127.0.0.1:8000/docs`.
+
+The on-demand request supports Store IDs 1–1,115, origin 2015-06-19, and H1–H14. Promo,
+StateHoliday, SchoolHoliday and Open routing are supplied as arrays aligned to the requested
+horizon. Raw monetary Sales is forecast before Open routing. Requests never train a model or read
+future actuals. Custom planning assumptions have no frozen Phase 8 uncertainty calibration or
+Phase 10 inventory buffer; both are returned as unavailable. Local bundle files are not approved
+for public redistribution.
 
 Dates use ISO YYYY-MM-DD; use catalog-supported saved origins/Fits/cases. History ends July 3,
 2015. The adapters return stable sanitized JSON errors: invalid requests 422, unavailable or

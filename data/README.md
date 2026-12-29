@@ -10,6 +10,8 @@ instructions. Raw files are immutable; never use `data/raw/` for transformed out
 |---|---|
 | `data/raw/rossmann/` | Official immutable `train.csv`, `test.csv`, `store.csv`, `sample_submission.csv` |
 | `data/interim/` | `prepare_data.py`: joined `train.parquet`, `test.parquet`, separate `test_open_resolution.parquet` and preparation manifest |
+| `data/interim/f03_local/<run_id>/` | Owner-authorized Store/Date/Sales development projection and exact-key metadata membership through 2015-07-03 |
+| `data/interim/f04_local/<run_id>/` | Pinned local LightGBM inference bundle and Store history censored at 2015-06-19 |
 | `data/processed/` | `build_features.py`: historical/inference features and feature manifest |
 | `data/processed/seasonal_naive/` | Weekly development forecasts, coverage and metrics |
 | `data/processed/holt_winters/` | Statistical forecasts/internal paths, fit/clipping diagnostics and paired metrics |
@@ -23,6 +25,8 @@ instructions. Raw files are immutable; never use `data/raw/` for transformed out
 | `data/processed/inventory_simulation/<run_id>/` | Simulation config, targets, ledger, policy/comparison/validation summaries and manifest |
 | `reports/validation/`, `reports/eda/` | Source-quality and historical descriptive exports |
 | `reports/generated/seasonal_decomposition/` | Authorized component/status tables, figures and analysis manifest |
+| `reports/generated/f03_local/<run_id>/` | Robust weekly STL components and retrospective metadata scenario tables |
+| `reports/generated/f03c_local/<run_id>/` | Matched cross-model, point-only synthetic inventory comparison and report |
 | `artifacts/public_demo/` | Offline controlled synthetic two-file release candidate, never automatically published |
 
 ## Reproducibility commands
@@ -162,8 +166,9 @@ manifests, and rechecks the inputs after aggregation. Its only Parquet reads are
 development forecast files; the only CSV read is `model_comparison.csv`. It does not read
 `train.parquet`, raw data, or protected July outcomes. The recorded maximum target date is
 2015-07-03. The three origins are Fridays, so weekday and horizon differences are descriptive and
-confounded. Promo, StoreType, Assortment, StateHoliday, and SchoolHoliday groups remain unsupported
-without separately verified exact-key membership evidence.
+confounded. This historical WP1-C run remains unchanged. The later F03-B local projection and
+metadata tables below provide separate exact-key evidence for Promo, StoreType, Assortment,
+StateHoliday, and SchoolHoliday groups.
 
 Outputs are written under `reports/generated/scenario_analysis/`: `scenario_analysis_results.json`,
 `scenario_analysis_support.csv`, `scenario_analysis_coverage.csv`, `scenario_analysis_metrics.csv`,
@@ -178,6 +183,51 @@ The command uses the locked base dependencies (NumPy, pandas, and PyArrow); no A
 extra is required. Python 3.12-3.14 is supported. Runs took about 35-38 seconds on Windows 11 with
 Python 3.14.5; plan for roughly 30-60 seconds depending on disk and CPU. An extracted archive
 without `.git` may record a null code revision, while source and lock hashes remain available.
+
+### Owner-authorized local development analysis (F03)
+
+The F03 task and ADR-032 authorize a small trusted-local projection from the documented local
+Kaggle snapshot for Store/Date/Sales STL and exact-key Promo/holiday/Store metadata grouping.
+Only values through **2015-07-03** enter projections and analysis. The source CSVs remain immutable;
+the projections, reports and manifests are ignored local artifacts. This does not authorize July
+holdout analysis or public redistribution.
+
+```powershell
+uv run --locked --extra dev --python 3.14 python scripts/prepare_f03_local_projections.py --run-id <unused-run-id>
+uv run --locked --extra dev --python 3.14 python scripts/run_f03_development_stl.py --run-id <projection-run-id>
+uv run --locked --extra dev --python 3.14 python scripts/run_f03_metadata_analysis.py --run-id <projection-run-id> --output-version <unused-version>
+uv run --locked --extra dev --python 3.14 python scripts/run_f03_cross_model_inventory.py --run-id <unused-run-id>
+```
+
+The projection command validates source identity, keys, cutoff and exact reconciliation against
+the Phase 7 observed population. The STL command applies robust period-seven decomposition to the
+deterministically selected eligible Stores 1–3 with 112 contiguous observations per Store and
+reconstruction checks. Metadata tables preserve the distinction between 46,830 observed membership
+keys and 38,553 common eligible metric rows. MAPE is shown in percentage points for metadata groups,
+each horizon and each forecast origin; zero actual Sales are excluded. MAE, RMSE and WAPE retain the
+exact common population. Sparse groups and retrospective covariates are disclosed in each report.
+
+F03-C reuses all 80 accepted Phase 9 synthetic scenario draws, the three frozen Phase 7 point
+forecast candidates, and Phase 10 `build_policy_targets` / `simulate_case` arithmetic. Every model
+arm shares each synthetic path, opening schedule, starting inventory, lead time and cost input. A
+zero uncertainty buffer keeps the comparison independent of LightGBM-only Phase 8 calibration.
+Outputs include forecast metrics, paired inventory policy comparisons, support counts, a figure,
+report and provenance manifest under `reports/generated/f03c_local/<run_id>/`. This point-only
+diagnostic is distinct from immutable Phase 10 runs and does not imply physical inventory, nominal
+service guarantees, causal effects or realized savings. Its full Phase 10 verifier currently
+cannot run because the pinned legacy `paired_forecasts.parquet` input is absent; the runner pins
+and verifies the Phase 7 candidate artifacts and Phase 9 manifest/output files it actually uses.
+
+### Local recursive inference bundle (F04/F05)
+
+`scripts/prepare_f04_local_inference.py` packages the already verified Phase 7 `validation_3`
+Booster, its embedded categorical vocabulary, static Store context, and only the history ending at
+the June 19, 2015 origin. It does not train or change the model. The FastAPI service loads and
+verifies this ignored local bundle, then recursively forecasts H1–H14 from request-provided Promo,
+StateHoliday and SchoolHoliday plans. Open is routed after raw Sales prediction; unknown Open
+remains unknown. Custom on-demand plans do not inherit the saved Phase 8 uncertainty or Phase 10
+inventory buffers, so both outputs are explicitly unavailable. Local artifact presence does not
+establish public redistribution rights.
 
 ## Development Replay Monitoring (WP4)
 

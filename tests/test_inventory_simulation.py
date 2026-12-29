@@ -12,6 +12,11 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
+from rossmann_forecasting.forecasting.uncertainty import (
+    CANDIDATE_OUTPUT_PATHS,
+    INPUT_OUTPUTS,
+)
+from rossmann_forecasting.forecasting.uncertainty import OUTPUT_FILENAMES as PHASE8_OUTPUT_FILENAMES
 from rossmann_forecasting.inventory import scenarios, simulation
 
 INVALID_DAY_IDENTITIES = [
@@ -1363,11 +1368,35 @@ def test_emitted_target_stream_reconstructs_signed_target_arithmetic(tmp_path):
 
 def test_protected_path_and_hash_spies_are_quiet_for_pinned_inputs(monkeypatch):
     repo = Path(__file__).resolve().parents[1]
-    required = (
-        repo / "data/processed/synthetic_inventory" / simulation.PHASE9_RUN_ID / "manifest.json"
+    candidate_folders = {
+        "seasonal_naive": "data/processed/seasonal_naive",
+        "holt_winters_additive_weekly": "data/processed/holt_winters",
+        "global_lightgbm_gbdt_regression_l1": "data/processed/lightgbm",
+    }
+    phase9_directory = repo / "data/processed/synthetic_inventory" / simulation.PHASE9_RUN_ID
+    phase7_directory = repo / "data/processed/model_selection"
+    phase8_directory = repo / "data/processed/uncertainty"
+    required = [
+        phase9_directory / filename
+        for filename in (
+            "manifest.json",
+            "scenario_config.json",
+            "upstream_bindings.json",
+            "validation_summary.json",
+            *scenarios.TABLE_SCHEMAS,
+        )
+    ]
+    required.extend(
+        repo / relative for paths in CANDIDATE_OUTPUT_PATHS.values() for relative in paths
     )
-    if not required.is_file():
-        pytest.skip("Canonical ignored upstream artifacts are not present in CI.")
+    required.extend(repo / folder / "manifest.json" for folder in candidate_folders.values())
+    required.extend(phase7_directory / filename for filename in ("manifest.json", *INPUT_OUTPUTS))
+    required.extend(
+        phase8_directory / filename for filename in ("manifest.json", *PHASE8_OUTPUT_FILENAMES)
+    )
+    missing = [path for path in required if not path.is_file()]
+    if missing:
+        pytest.skip("Pinned canonical upstream artifacts are incomplete in this checkout.")
     forbidden = ("holdout", "feature_inference", "data/raw", "data/interim/train")
     accessed: list[str] = []
     original_hash = simulation._sha256_file
