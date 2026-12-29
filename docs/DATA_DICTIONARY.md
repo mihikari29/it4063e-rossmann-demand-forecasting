@@ -143,6 +143,56 @@ approved design. Phase 10 implements those rules under the approved methodology;
 and final external review are accepted. Its formal closeout and corrected development run are recorded
 in the completed plan and [PROGRESS](PROGRESS.md).
 
+### D.2 F02 synthetic Store context sidecar
+
+The F02 request approves the following synthetic design assumptions. The separate sidecar is
+implemented by src/rossmann_forecasting/inventory/synthetic_store_context.py and generated for the
+approved 1,115-Store roster. It is not an extension of the completed Phase 9 tables and contains no
+observed Rossmann values. The local ignored artifact and manifest are documented in the
+[data README](../data/README.md#f02-synthetic-store-context).
+
+Schema version: f02-store-context-v1; key: Store (int64), one row per Store, sorted by identity.
+The approved Store universe is the sorted development cohort 1–1,115 recorded in the
+[completed Phase 9 contract](../plans/completed/phase-9-synthetic-inventory.md). The command uses
+this roster and does not discover IDs by opening mixed-source files.
+
+Each field has a separate SHA-256 draw role. Canonically encode the ordered key
+["f02-store-context-v1", 4209, Store, "field_name", counter] as compact UTF-8 JSON, hash it with
+SHA-256, and read the first eight digest bytes as an unsigned big-endian integer. Bernoulli draws
+use u = integer / 2^64 and the declared probability. For a shelf-life draw, let M=2^64 and
+q=floor(M/12)*12; accept keyed integer x when x<q and map it to 3+(x mod 12). If x>=q,
+increment only that role's counter and hash again. Counters start at zero. Input order, subset,
+run ID, scenario family, replicate, timestamps and Phase 9 random state are excluded from the keys.
+This makes each value stable by Store and field while leaving accepted Phase 9 draw keys and outputs
+unchanged.
+
+| Column | Data type / unit | Meaning and business interpretation | Valid domain | Missing-value semantics | Generation rule / determinism | Provenance, availability and limitations |
+|---|---|---|---|---|---|---|
+| WeatherSensitive | Boolean; none | Illustrative indicator that a synthetic Store context is designated weather-sensitive | true or false; design probability 0.30 | Never null | Separate WeatherSensitive SHA-256 role key; true when the keyed uniform is below 0.30 | Synthetic assumption using seed 4209; assumed fixed and known in the synthetic scenario at origin. Not a weather observation, sensitivity estimate, causal effect or predictor. |
+| PerishableAssortmentFlag | Boolean; none | Illustrative indicator that a synthetic Store context includes a perishable assortment | true or false; design probability 0.25 | Never null | Separate PerishableAssortmentFlag SHA-256 role key; true when the keyed uniform is below 0.25 | Synthetic assumption using seed 4209; assumed fixed and known in the synthetic scenario at origin. Not an observed assortment or Store attribute. |
+| ShelfLifeDays | Nullable integer; calendar days | Illustrative shelf-life context for a synthetic perishable assortment | Integer 3–14 when PerishableAssortmentFlag=true | Null exactly when the flag is false; this means not applicable, not unknown or missing source data | Separate ShelfLifeDays SHA-256 role key; uniform discrete draw over 3–14 only for perishable rows | Synthetic assumption using seed 4209. Not a product/SKU shelf-life observation and not a spoilage or demand mechanism. |
+
+These fields do not modify the Phase 9 promotion calendar, DiscountDepth, SupplierLeadTime,
+initial stock, historical Sales, demand formula, accepted inventory costs or the frozen predictor
+contract. They describe scenario context only; no weather-driven demand or spoilage effects are
+authorized.
+
+| Module 1 requirement | Existing evidence or F02 status | Boundary |
+|---|---|---|
+| Promotion calendar | Implemented in Phase 9 as PlannedPromoBlock and daily SyntheticPromo | Artificial schedule only; not a source promotion observation |
+| Discount depth | Implemented in Phase 9 as PlannedDiscountDepth and daily DiscountDepth | Synthetic promotion assumption; not a price elasticity or historical Sales correction |
+| Supplier lead time | Implemented in Phase 9 as SupplierLeadTime | Synthetic Store-scenario assumption in calendar days |
+| Stock-on-hand | Implemented in Phase 9 as InitialStockOnHandValue and evolved simulator state | Retail-equivalent value, not physical units or observed inventory |
+| Weather sensitivity | Implemented in the separate F02 Store context sidecar | Illustrative probability only; not empirical Store statistics |
+| Perishability | Implemented in the separate F02 Store context sidecar | Store-level synthetic context, not a product roster |
+| Shelf life | Implemented conditionally in the separate F02 Store context sidecar | 3–14 calendar days for flagged contexts; null means not applicable |
+
+The generated field counts, shelf-life distribution, missing and invalid-value counts, schema and
+artifact hashes are recorded in the local run manifest. These are properties of the deterministic
+synthetic roster, not empirical Rossmann estimates. Preserve paired comparisons by joining the same
+one-row-per-Store sidecar in every scenario; do not redraw context by family or replicate. F03 has
+not been started.
+
 ## E. Approved Phase 10 Inventory Decision and Evaluation Outputs
 
 These definitions distinguish simulated policy outputs from Rossmann observations. Phase 10's reviewed

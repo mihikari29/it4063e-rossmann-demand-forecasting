@@ -18,6 +18,7 @@ instructions. Raw files are immutable; never use `data/raw/` for transformed out
 | `data/processed/model_selection/` | Frozen recipe/refit instructions, comparisons, selected forecasts/residual paths |
 | `data/processed/uncertainty/<run_id>/` | Daily/cumulative quantile tables, assessment outputs and diagnostics |
 | `data/processed/synthetic_inventory/<run_id>/` | Scenario config/catalog, anchors, parameters, daily context and upstream bindings |
+| data/processed/synthetic_store_context/<run_id>/ | F02 one-row-per-Store context sidecar and provenance manifest |
 | `data/processed/inventory_simulation/<run_id>/` | Simulation config, targets, ledger, policy/comparison/validation summaries and manifest |
 | `reports/validation/`, `reports/eda/` | Source-quality and historical descriptive exports |
 | `reports/generated/seasonal_decomposition/` | Authorized component/status tables, figures and analysis manifest |
@@ -41,9 +42,21 @@ python scripts/run_lightgbm.py
 python scripts/run_model_selection.py --operational-review configs/phase-7-operational-review-v1.json
 python scripts/run_forecast_uncertainty.py
 python scripts/generate_inventory_scenarios.py --run-id <unused-id>
+python scripts/generate_store_context.py --run-id <unused-id>
 python scripts/run_inventory_simulation.py --run-id <unused-id>
 ```
 
+### F02 synthetic Store context
+
+Run the generator in the locked environment:
+
+    uv run --locked --extra dev --python 3.14 python scripts/generate_store_context.py --run-id <unused-id>
+
+The command uses only the approved Store range 1 to 1,115 and does not read source datasets. It
+creates an immutable local run under data/processed/synthetic_store_context/<run_id>/ with
+store_context.parquet and manifest.json. The manifest records schema, configuration, roster and
+output identities, source code hashes, Git revision and working-tree state, environment and lock
+identity, and validation summaries. Reuse the same sidecar for paired scenario comparisons.
 Development model readers filter Date ≤ July 3, 2015 before labels reach evaluation, and history
 stops at each origin. Prepared train contains the protected final period. Default feature inference
 uses Kaggle covariates at July 31, not a development-origin input; changing the origin alone does

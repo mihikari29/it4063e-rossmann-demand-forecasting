@@ -211,8 +211,8 @@ NOT APPROVED**.
 
 ADR-031 records the Vercel Observatory target and on-demand inference contract. Neither is
 implemented or deployed. The June 19 model/history release, synthetic extension parameters, verified
-metadata scenarios, cross-model inventory impact, origin-safe feature-drift evidence, instructor
-authorship disposition, independent reviews and public release approvals remain outstanding. The
+metadata scenarios, cross-model inventory impact, origin-safe feature-drift evidence, independent reviews and public release approvals remain outstanding. The owner-reported F02 course-development authorization is recorded in PROGRESS.
+The
 project plan is the single work-package roadmap.
 
 ### Verified course reporting materials
@@ -228,10 +228,11 @@ remains pinned to that source revision. The revised report records the contribut
 confirmed by all five members (30%, 25%, 15%, 15%, 15%) and distinguishes earlier
 confirmed workstreams from proposed responsibilities. The report and deck disclose limitations,
 AI assistance, and the incomplete public deployment. The group has elected to submit the frozen package with
-disclosed limitations. Instructor compliance remains blocked pending disposition
-of the mandatory live-service and team-authored-code requirements; weather and perishability
-extension fields also remain unimplemented.
-
+disclosed limitations. The project owner reports that the instructor permits AI-assisted development and does not
+require
+a separate AI-assistance declaration; this has not been independently verified. F02 now has a
+generated local Store context sidecar and provenance manifest. Live service, independent review,
+external acceptance and public release gates remain open.
 Current services stay on localhost. Metadata scenario membership, independent WP1/WP4 acceptance,
 unavailable original STL outputs, protected final evaluation and Vercel release gates remain open.
 The [roadmap](docs/PROJECT_PLAN.md) records the remaining boundaries.

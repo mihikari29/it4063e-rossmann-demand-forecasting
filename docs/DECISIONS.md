@@ -438,6 +438,5 @@ memory, bundle size, concurrency, routing, security and rollback must pass a res
 concept before production readiness. Source preparation, model fitting, model/history release,
 cloud preview and production publication require their applicable separate authorizations. Local
 artifact availability does not establish redistribution rights. The static Hugging Face portal is
-retired only after a successful replacement and separate owner authorization. Independent review,
-human acceptance and instructor disposition of AI-assistance and team-authored-code requirements
-remain outstanding.
+retired only after a successful replacement and separate owner authorization. The project owner confirms that the instructor permits AI-assisted development and does not require a separate AI-assistance declaration. This is owner-reported and has not been independently verified.
+Independent review and human acceptance remain outstanding.

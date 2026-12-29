@@ -9,12 +9,13 @@ implementation and review history.
 
 | Workstream | Completed evidence | Still incomplete |
 |---|---|---|
+| F02 Business Understanding and synthetic context | Owner reports the instructor permits AI-assisted development and no separate AI-assistance declaration is required; owner-reported, not independently verified. Generated and verified the complete locked-environment v5 sidecar for 1,115 approved Stores; its logical SHA-256 matches v4 and its distributions, missing counts, schema, and Store identities agree. Focused regressions and project-wide Ruff checks pass; Phase 9 and the frozen 29-predictor contract are preserved. | F03 analysis has not started. |
 | Analytics and local applications | Phases 0–12 complete: acquisition/validation, preparation/EDA, features, three-model comparison/selection, uncertainty, scenarios, inventory and local services/API/dashboard | Hosted demo, historical Sales input for the packaged local application, and final course acceptance |
 | Scenario comparison | Bounded WP1-C recovery from pinned accepted Phase 7 outputs through 2015-07-03: three origins, 38,553 common eligible rows, origin/horizon/block/weekday/Store tables, and reconciliation to the accepted Phase 7 comparison (`reports/scenario_analysis_summary.md`, `reports/generated/scenario_analysis/`) | Metadata membership is unsupported; WP1 L4 and independent Sol 6.1 review remain pending |
 | Weekly STL | Historical project records describe completed development Sales decomposition for Stores 1, 2 and 3, including components, diagnostics and manifest | Original generated components, figures and manifest were unavailable during submission verification; no new decomposition or source read was performed |
 | Controlled synthetic demo | Integrated bundle, provider/services, FastAPI and Streamlit dashboard; corrective technical review accepted in [PR #56](https://github.com/mihikari29/it4063e-rossmann-demand-forecasting/pull/56). Existing Hugging Face portal is static and was reachable December 27, 2026. | Formal Milestone B closeout; local WP5-B candidate changes required after independent review; human visual acceptance, exact-content owner release, hosting and external acceptance remain pending |
 | Final evaluation | Synthetic Phase 13 M1-M3 issuance, input, and Fit B-shaped adapter fixtures; M4-A synthetic publication | July 4-31 execution remains unauthorized and unverified. Legacy July metrics reported elsewhere are not validated evaluation results. M4-B/C, M5-M8, custody, review, and separate rehearsal/release gates remain open |
-| Reporting/public delivery | Corrected 23-page report and 19-slide presentation; verified private course archive at the earlier analytical snapshot. WP4 has a reproducible local replay report and executable notebook. | Instructor submission blocked by deployment and originality requirements; course extension omissions, independent WP4 review and other release gates remain open |
+| Reporting/public delivery | Corrected 23-page report and 19-slide presentation; verified private course archive at the earlier analytical snapshot. WP4 has a reproducible local replay report and executable notebook. | Instructor submission remains blocked by deployment requirements; course extension omissions, independent WP4 review and other release gates remain open |
 | Development replay monitoring (WP4) | The exact nine-file Phase 7 loader verified 46,830 Store-date rows across 1,115 Stores and 38,553 common eligible observations (25,116 reference; 13,437 current). All three candidates had 100% availability. Phase 7 reconciliation passed for 47,670 common metric rows. | Independent review of the local implementation and generated evidence |
 
 ## Frozen submission evidence
@@ -36,12 +37,13 @@ workstreams from proposed responsibilities. Only report page 6 changed; the 23-p
 all 308 files, with 307 SHA-256 checks passing after fresh extraction and unchanged analytical
 source and evidence. The group elected to submit this frozen package with disclosed limitations.
 
-The archive remains local, with its analytical source pinned at the stated revision. Instructor
-compliance remains blocked: live API/interactive dashboard and team-only code authorship requirements are unmet
-or unestablished with no instructor-approved exception. Weather-sensitivity and perishability fields
-remain unimplemented. Independent WP1/WP4 review, unavailable STL originals and protected final
-evaluation remain open. The development freeze grants no new execution or release authority.
-
+At the archived submission snapshot, live API/dashboard and course-authorship compliance remained
+unestablished, and the F02 sidecar was not implemented. The project owner has since confirmed that
+the instructor permits AI-assisted development and does not require a separate AI-assistance
+declaration. This is owner-reported and has not been independently verified. The confirmation clears
+the F02 course-development authorization; it does not authorize external release or deployment.
+Independent WP1/WP4 review, unavailable STL originals, protected final evaluation and the existing
+deployment gates remain open. The archived development freeze remains a historical record.
 ## WP4 development replay findings
 
 The pooled common-population LightGBM MAE was 912.0887 in the 28-day reference period and

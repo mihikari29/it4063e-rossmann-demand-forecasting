@@ -32,6 +32,29 @@ protected final-evaluation and release gates. Public Vercel deployment and actua
 inference are the approved target in [ADR-031](DECISIONS.md#adr-031--vercel-observatory-and-bounded-on-demand-forecasting).
 This proposal grants no additional data, model-fitting, preview or production-release authorization.
 
+The intended users are analytics staff and Store-level or regional inventory planners comparing
+bounded planning choices. The primary decision question is how a Store's H1–H14 monetary turnover
+forecast, uncertainty, lead time and simulated starting stock inform an illustrative value-based
+replenishment target. The accepted Store × Date monetary target is the instructor-approved
+replacement for SKU-level physical-demand wording; the project does not infer product quantities.
+
+Forecast quality and inventory impact are separate evidence. MAE is primary; RMSE, cautious MAPE
+and WAPE are supplementary on observed source `Open=1` targets. Daily and cumulative uncertainty
+remain distinct. Holding cost is the synthetic daily rate times ending on-hand value. Stockout rate
+is positive-demand days with unmet value divided by positive-demand days. Value fill rate is one
+minus total unmet value divided by total proxy demand. The service metric is completed
+positive-demand receipt cycles with zero unmet value divided by completed positive-demand receipt
+cycles bounded by two observed positive receipt dates. Report its policy-dependent denominator and
+treat a zero denominator as unavailable. Inventory comparisons also report simulated replenishment
+values, accepted denominators and finite-window treatment ([dictionary](DATA_DICTIONARY.md)). Lower forecast error does not guarantee
+lower simulated cost or better service: preserve the existing adverse paired inventory findings in
+[Progress](PROGRESS.md#synthetic-scenarios-and-inventory-results).
+
+Inventory and supply fields are explicit synthetic assumptions. They support comparison under
+simulated operating conditions; they are not observed stock, procurement, weather, perishability,
+product shelf life, lost sales or realized savings. Synthetic Store context remains a separate
+sidecar and does not alter historical Sales or the frozen 29-predictor recipe.
+
 ## 2. Objectives and analytical questions
 
 Build a reproducible descriptive → predictive → prescriptive workflow that:
