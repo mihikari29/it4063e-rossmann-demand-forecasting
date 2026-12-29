@@ -381,8 +381,9 @@ def test_unavailable_horizon_remains_visible_alongside_valid_horizons() -> None:
     assert h2["candidate_mae"][CANDIDATE_IDS[0]] is None
     assert h2["candidate_mae_unavailable_reasons"][CANDIDATE_IDS[0]] == "no_common_rows"
     assert summary["key_horizons"]["H9"]["common_eligible_rows"] > 0
+    assert "- Forecast availability:" in markdown
     assert "| H2 | 0 | 0 | unavailable (no_common_rows) |" in markdown
-    assert "| H9 |" in markdown and "| H10 |" in markdown
+    assert "| H8 |" in markdown and "| H9 |" in markdown and "| H10 |" in markdown
 
 
 def test_structured_json_is_deterministic_and_metadata_mode_fails_closed(

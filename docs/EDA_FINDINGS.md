@@ -175,3 +175,45 @@ custodian/operator and machine owner/administrator; separate Windows identities 
 optional hardening. See the [STL custody rules](DECISIONS.md#adr-027--cc-02-development-only-weekly-stl-diagnostic).
 The diagnostic does not alter the 29-feature contract and its components are not forecast features,
 model-selection evidence, or an alternative forecasting method.
+
+## F03-A synthetic Store-context EDA
+
+The verified F02 v5 sidecar contains exactly Store IDs 1 through 1,115. Its synthetic
+`WeatherSensitive` flag is true for 346 Stores (31.0%), and `PerishableAssortmentFlag` is true for
+294 (26.4%). `ShelfLifeDays` is present for all 294 flagged Stores and null for all 821 unflagged
+Stores; no invalid conditional values or Store-coverage errors were found. Shelf-life values span
+3–14 days under the approved illustrative generator.
+
+The generated weather/perishability cross-tab reconciles directly to the sidecar:
+
+| WeatherSensitive | Perishable false | Perishable true | Total |
+|---|---:|---:|---:|
+| False | 559 | 210 | 769 |
+| True | 262 | 84 | 346 |
+| Total | 821 | 294 | 1,115 |
+
+The earlier narrative transposed the 210 and 262 off-diagonal cells and described 210 as the
+intersection. The correct intersection is 84; the weather-sensitive-only cell is 262. The row and
+column totals match the independently counted field distributions. These remain deterministic
+synthetic assumptions, not observed Rossmann attributes or products. They do not show causal
+weather effects, actual spoilage, product assortment, or inventory outcomes. The corrected detailed
+field distributions, conditional missingness, validity table, cross-tab, figure and provenance
+manifest are generated under
+`reports/generated/synthetic_context_eda/f03-a-synthetic-context-eda-20261229-v4/`; the inputs are
+the immutable F02 sidecar only.
+
+## Module 2 completion check
+
+| Requirement | Evidence and disposition |
+|---|---|
+| Trend | Existing documented daily and monthly descriptive outputs retained; no source rerun |
+| Seasonality | Existing weekly and annual descriptive patterns retained |
+| Autocorrelation | Existing Store diagnostics use uninterrupted observed segments; no values are filled across gaps |
+| Decomposition | Real Rossmann STL remains blocked: no original components, figures or provenance were recovered, and CC-02D custody/provider/STL gates are incomplete |
+| Outlier analysis | Existing open/zero-Sales and high-value review retained; observations remain unchanged |
+| Promotion and holiday patterns | Existing row- and Store-level associations retained as descriptive evidence, without causal interpretation |
+| Group and Store comparisons | Existing Store, StoreType, Assortment and Promo2 summaries retained with their documented support limitations |
+| Synthetic-data exploration | F03-A completed from the verified F02 v5 sidecar with distributions, conditional missingness, validity, cross-tab and figure |
+| Metadata-based forecast scenarios | Pooled WP1-C comparison is reproduced; metadata strata remain blocked until exact-key membership and WP1 L4 gates pass |
+
+The historical EDA evidence is not reused to define origin-safe modeling cohorts or select models.

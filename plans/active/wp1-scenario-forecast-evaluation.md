@@ -2,8 +2,11 @@
 
 **Incomplete.** Common-population alignment (L1), metric summaries (L2), restricted fixture
 verification (L3-F), fixture preparation/reference verification and the copy-safe fixture provider
-are reviewed/integrated. No real-data scenario analysis has run. This plan retains the accepted
-comparison/input contracts and remaining approvals, without reopening model selection.
+are reviewed/integrated. The unstratified WP1-C report has been reproduced from the exact pinned
+Phase 7 development artifacts and reconciled to Phase 7. No metadata-stratified real-data analysis
+has run. Exact-key membership preparation, independent verification, binding/provider loading, WP1
+L4 execution and independent result review remain pending. This plan retains the accepted
+comparison/input contracts, without reopening model selection.
 
 ## Objective and scientific boundary
 
@@ -30,6 +33,107 @@ origins and cross-model inventory comparisons need their own accepted scope.
 
 Reuse this plan for the next concrete operation. Fixture support is not a real-source path, and
 none of these gates authorizes Phase 13, public deployment or a new model-selection experiment.
+The non-executable owner/custodian worksheet for exact CC-02D and proposed WP1 preparation gates
+is in the [F03-A packet drafts](../../docs/F03_A_CUSTODY_PACKET_DRAFTS.md); its placeholders confer
+no source-access or analysis authority.
+
+## Real-source preparation design (draft for independent review)
+
+On 2026-12-29 the owner accepted the documented WP1 source projection, exact-key scope and proposed
+output locations as the basis for a reviewed real-preparation design. Source reading, hashing,
+provider loading and L4 execution remain unauthorized. This design draft does not create a runnable
+real-source path. The fixed CC-02D procedure separately has owner-confirmed mechanical
+`train.csv` read/hash scope, but its exact one-use packet and other Stage A evidence are incomplete.
+
+### Inputs and population authority
+
+The WP1 process will use only these fixed development inputs, with the existing byte identities in
+`development_scenario_report.py`: the three candidate manifests and forecast Parquets,
+LightGBM configuration, and model-selection manifest/comparison CSV. It will reuse
+`load_authorized_phase7_artifacts` and the accepted Phase 7 validators, then call
+`build_scenario_population` to construct the canonical observed L1 roster. It must retain every
+observed `(Store, forecast_origin, Date)` key, including keys that are not three-way common-eligible.
+The common-eligible mask is for L2 metrics, not a membership filter. No model is fit, forecast
+regenerated, selection repeated or candidate input rewritten.
+
+For raw metadata, the only allowed sources are `data/raw/rossmann/train.csv` and
+`data/raw/rossmann/store.csv` with the owner-confirmed fields and documented snapshot identities in
+the custody worksheet. The train projection is `Store`, `Date`, `Promo`, `StateHoliday`, and
+`SchoolHoliday`, with an inclusive target cutoff of 2015-07-03. The static projection is `Store`,
+`StoreType`, and `Assortment`. The accepted origin mapping supplies `forecast_origin`; no origin is
+inferred from unsupported dates. `Sales`, `Customers`, `Open`, other source fields, future targets,
+F02 synthetic fields and inventory fields never enter the membership output.
+
+### Bounded extraction and output
+
+The proposed fixed `--execute-once` runner will accept no source, output, hash, packet or approval
+path overrides. Before source access it will verify a separate WP1 one-use authorization, exact
+clean commit and lock, owner/custodian evidence, current account/host, fixed source identities,
+expiry, unused execution ID and absent immutable destinations. It will write a consumption marker
+before opening either source; failures consume that ID and require new approval.
+
+The worker will hold only the exact fixed source snapshots, the bounded Phase 7 candidate frames,
+the expected L1 key set and output staging data. It will enforce the documented 38,057,952-byte
+`train.csv` and 45,010-byte `store.csv` snapshot sizes, strict CSV/header/record validation, bounded
+field/record lengths, the L1 roster row ceiling, and an OS-enforced worker memory/time limit. The
+initial design proposes a 1 GiB Windows Job Object memory cap and a 10-minute wall-clock limit; the
+independent reviewer must validate these limits and failure behavior before implementation is
+approved. The worker must be assigned to the Job Object before it executes, kill on job close, and
+fail closed if those controls cannot be established. Python-level frame or byte checks alone are
+not a process-memory guarantee.
+
+For `train.csv`, the approved worker verifies the complete fixed byte snapshot and source identity,
+then classifies each row's Date before accessing any other value. Rows after 2015-07-03 are discarded
+without interpreting other fields. For eligible dates it parses Store and consults the expected
+L1 key set; only matching rows have the three allowed metadata fields interpreted. It never parses,
+logs or retains Sales, Customers or Open. The CSV parser necessarily tokenizes record syntax; this
+mechanical operation is within the owner-approved full-file access, and protected-period non-Date
+values must not be semantically interpreted or retained. Duplicate or missing expected `(Store,
+Date)` keys fail closed. `store.csv` is checked as a fixed, unique Store mapping; every referenced
+Store must have exactly one row. StoreType and Assortment must remain static per Store.
+
+The output is sorted, unique and keyed exactly to the full observed L1 roster, with no new dates or
+filled rows. The proposed immutable bundle is
+`data/interim/wp1_scenario_membership/<artifact_id>/C/membership.parquet` plus a manifest at the
+bundle root, a receipt at
+`reports/generated/wp1_custodian/<artifact_id>/preparation_record.json`, and a one-use marker at
+`reports/generated/wp1_custodian/execution_authorizations/<execution_id>.json`. The Parquet contains
+only `Store`, `forecast_origin`, `Date`, and the five allowed metadata fields. Promo and
+SchoolHoliday use nullable binary values; StoreType, Assortment and StateHoliday preserve null and
+unrecognized text states under the existing L2 normalization rules. StateHoliday numeric zero
+normalizes to `"0"`. Exact schema, null encoding and source blank-token behavior must be locked in
+the reviewed process spec before implementation. The manifest/receipt record source snapshot and
+projection identities, nine Phase 7 input identities, commit, lock, environment, row/store/date
+counts, key identity, output hashes and authorization references. Staging is private and published
+with atomic no-replace renames; partial files and retries are prohibited.
+
+### Verification and downstream gates
+
+The independent verifier will inspect the immutable bundle and receipt, recompute the exact
+observed L1 key roster from the fixed Phase 7 inputs, check the exact Parquet schema and file
+inventory, output hashes, key equality/order/uniqueness, date cutoff, category domains, null and
+unrecognized-level accounting, and StoreType/Assortment constancy. It will report the lineage and
+receipt claims without re-reading raw source. A source-value re-extraction by the verifier would
+need its own explicit source-access scope and authorization. Bundle verification alone cannot
+independently prove each metadata value originated in the raw snapshots.
+
+Only after verification passes can the delegated approver bind the exact membership, manifest and
+receipt hashes. A real provider requires a separately reviewed implementation and distinct loading
+approval. L4 remains a separate owner authorization, uses the fixed pooled/origin, H1-H14,
+H1-H7/H8-H14, weekday and five-dimension reporting contract on the exact three-way common metric
+population, preserves empty and sparse strata, and keeps the existing MAPE denominator treatment.
+Independent Sol 6.1 review and findings release remain separate. The named bundle verifier has not
+yet been confirmed as the independent design reviewer; no real design review or approval evidence
+is recorded.
+
+The independent review packet must identify the exact commit and design hash; document reviewer
+independence; inspect source/output allowlists, date-first field access, complete-L1-key behavior,
+metadata normalization/null semantics, source identity and no-retry controls, resource limits,
+atomic output publication, manifest/receipt provenance, exception/log redaction, and the separation
+of preparation, verification, binding, loading and L4. The review record must state the actual
+disposition, findings, reviewer identity/role, reviewed commit and evidence location. Self-review or
+passing tests are not this independent review. Only after accepted review may the owner approve the
+exact clean execution commit; no source access follows without the complete one-use packet.
 
 ## Approved L1 scope
 

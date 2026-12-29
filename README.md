@@ -88,6 +88,16 @@ Bounded WP1-C scenario evidence reuses the pinned Phase 7 development forecasts 
 comparisons. Promo, StoreType, Assortment, StateHoliday, and SchoolHoliday membership is not
 verified in the authorized artifacts; see the [scenario evidence and reproduction guide](data/README.md#bounded-scenario-evidence-wp1-c).
 
+The F02 synthetic Store-context sidecar has a separate reproducible EDA command:
+
+```powershell
+uv run --locked --extra dev --python 3.14 python scripts/analyze_synthetic_store_context.py --run-id <unused-run-id>
+```
+
+It validates and summarizes the accepted v5 sidecar without reading Rossmann data. The generated
+tables and figure describe illustrative synthetic assumptions only; they do not alter Phase 9 or
+the frozen 29-predictor contract.
+
 ## Installation and quick start
 
 Python **3.12–3.14** is supported, with **3.14** as reference. From the repository root, use
@@ -211,7 +221,9 @@ NOT APPROVED**.
 
 ADR-031 records the Vercel Observatory target and on-demand inference contract. Neither is
 implemented or deployed. The June 19 model/history release, synthetic extension parameters, verified
-metadata scenarios, cross-model inventory impact, origin-safe feature-drift evidence, independent reviews and public release approvals remain outstanding. The owner-reported F02 course-development authorization is recorded in PROGRESS.
+metadata scenarios, real development-only STL evidence, cross-model inventory impact, origin-safe
+feature-drift evidence, independent reviews and public release approvals remain outstanding. The
+owner-reported F02 course-development authorization is recorded in PROGRESS.
 The
 project plan is the single work-package roadmap.
 
