@@ -400,3 +400,44 @@ specific owner approval for hosting, audience and window. No public listener, bu
 source-derived release, deployment or URL is authorized by this objective. Current localhost rules
 remain effective. Synthetic content proves interfaces/arithmetic, not Rossmann history, accuracy,
 calibrated uncertainty, physical quantities, stockouts, savings, service or production readiness.
+
+## ADR-031 — Vercel Observatory and Bounded On-Demand Forecasting
+
+**Accepted target architecture; implementation and release remain separately gated.** The owner has
+confirmed that public Vercel deployment and actual request-time model inference are required. Deliver
+the Rossmann Analytics Observatory as a responsive light-theme React, TypeScript and Vite application
+and a FastAPI service in two separate Vercel projects. The seven proposed screens are Overview, Data
+Explorer, EDA Explorer, Forecast Lab, Model Comparison, Inventory Simulator and Monitoring Center.
+
+Keep precomputed evidence and on-demand inference as separate supported modes. The preferred
+canonical inference profile uses the verified June 19, 2015 frozen LightGBM model, an explicitly
+approved Store allowlist and H1–H14. It reuses the accepted recursive engine and ordered 29 predictors.
+Each fit/history input and its future assumptions retain their origin-specific availability contract.
+No future Sales, Customers or Customers-derived value may reach a raw forecast. The raw path is
+completed before separately supplied or planned Open routes operational values.
+
+Show forecast progress from backend stages that actually ran, preferably through a bounded
+request-scoped stream if the platform proof of concept establishes support. User inputs recalculate
+inventory results through validated policy arithmetic. Monitoring replays are labelled with their
+actual historical period, reference and evidence status. No generated effect, example, response,
+uncertainty value or completion state may be presented as observed execution evidence.
+
+Canonical Rossmann inference is the preferred release profile only after model, input and result
+rights/provenance review. A genuinely trained synthetic model is a possible fallback only after
+separate owner approval and instructor acceptance, with independent synthetic training/evaluation
+and uncertainty support. Existing authored fixture paths and illustrative bands do not establish a
+trained model or canonical inference. Protected July outcomes are excluded from the hosted service.
+
+This ADR supersedes only the application-delivery and inference-scope provisions of ADR-017 and
+ADR-030 that conflict with the Vercel Observatory target. ADR-024 remains the current localhost
+runtime boundary until a distinct approved release. The existing Phase 7–10 model, feature,
+uncertainty and inventory contracts and the Phase 13 final-evaluation protocol remain unchanged.
+
+Vercel Linux dependency/model loading, inference parity, actual progress events, cold/warm latency,
+memory, bundle size, concurrency, routing, security and rollback must pass a restricted proof of
+concept before production readiness. Source preparation, model fitting, model/history release,
+cloud preview and production publication require their applicable separate authorizations. Local
+artifact availability does not establish redistribution rights. The static Hugging Face portal is
+retired only after a successful replacement and separate owner authorization. Independent review,
+human acceptance and instructor disposition of AI-assistance and team-authored-code requirements
+remain outstanding.

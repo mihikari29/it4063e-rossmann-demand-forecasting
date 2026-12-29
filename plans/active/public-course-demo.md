@@ -1,120 +1,136 @@
-# Public Course Demonstration
+# Vercel Observatory and Public Course Demonstration
 
-**Integrated implementation; Milestone B closeout pending.** The controlled synthetic bundle,
-provider/services, FastAPI adapter and separate Streamlit dashboard are reviewed/integrated.
-The independent corrective review recorded in [PR #56](https://github.com/mihikari29/it4063e-rossmann-demand-forecasting/pull/56)
-accepted the integrated correction; formal B closeout remains pending. Milestone C is unauthorized.
+**Target architecture accepted; implementation, cloud preview and production release remain gated.**
+The owner-confirmed objective and supersession record are in
+[ADR-031](../../docs/DECISIONS.md#adr-031--vercel-observatory-and-bounded-on-demand-forecasting).
+This plan records the application profile and release acceptance. The
+[project plan](../../docs/PROJECT_PLAN.md) is the single source for course work-package order.
 
-## Objective and remaining gates
+## Objective
 
-Deliver two separately reachable read-only course-demo URLs after release approval: FastAPI and
-Streamlit using the same immutable approved bundle. Streamlit calls Python services directly.
-Controlled synthetic content comes first. A public profile must be explicit and cannot fall back
-to canonical Rossmann artifacts. Render is a candidate for assessment, without a selected service.
+Deliver a public, interactive Rossmann Analytics Observatory and a separately reachable FastAPI
+service through two Vercel projects after the exact content and production candidate pass their
+release gates. Use a React, TypeScript and Vite frontend. Preserve a separate precomputed mode and
+actual on-demand inference.
 
-| Milestone | Scope and exit evidence | State |
-|---|---|---|
-| A: offline release | Versioned deterministic bundle/manifest, bounded verifier, semantic/integrity/side-effect fixtures and independent Sol 6.1 review | Reviewed/integrated |
-| B: application profile | Pinned immutable provider, six typed services, separate synthetic API and five-screen dashboard, truthful labels and unavailable states | Integrated; corrective review accepted; formal closeout pending |
-| C: staging/release | Approved exact content/rights/provenance, independent security review, resource/rollback plan, owner-approved pin, hosting/audience/window approval, external checks and shutdown record | Not authorized |
+The seven proposed screens are Overview, Data Explorer, EDA Explorer, Forecast Lab, Model Comparison,
+Inventory Simulator and Monitoring Center. Screens use supported services and clearly identify
+evidence populations, assumptions, unavailable values and historical replay status. Interface
+animation follows actual backend execution events.
 
-Record formal Milestone B closeout under its own scope. The local WP5-B offline candidate was
-integrity-reproduced but has outstanding independent-review findings concerning candidate verification,
-filesystem containment, and deployment staging/readiness. Its implementation remains outside main,
-and human visual acceptance remains pending. Further work is frozen. Prepare a C release decision
-only under separate scope. Current applications remain localhost-only; this plan
-permits no public listener, bundle publication, source-derived extraction, purchase, hosting or
-deployment. Synthetic-demo work is independent of real-data scenario/final evaluation approvals.
+## Existing foundation and status
 
-## Bundle contract
+The controlled synthetic bundle and its provider, typed services, separate FastAPI adapter and
+Streamlit dashboard are integrated. The integrated correction's independent Sol 6.1 acceptance is
+recorded in [PR #56](https://github.com/mihikari29/it4063e-rossmann-demand-forecasting/pull/56).
+That earlier synthetic application profile has formal Milestone B closeout pending. The local WP5-B
+release candidate remains outside main and has outstanding independent review findings about
+candidate verification, filesystem containment and deployment staging/readiness. These facts do not
+establish Observatory implementation or public delivery.
 
-The [release contract](../../docs/PUBLIC_DEMO_RELEASE_CONTRACT.md) owns exact schemas and content.
-Release ID is `rossmann-course-demo-synthetic-v1`, schema `1.0.0`, profile/evidence kind
-`controlled_synthetic_demo`, seed **4063**. Fixtures contain Stores 101/202/303, three saved
-May 22/June 5/June 19 origins, H14 paths, synthetic Fit A/B pairings for the June origins,
-56-day bounded history ending July 3, a comparison panel and reference/adverse inventory examples
-including an explicit unavailable case. These are authored fixture identities, without Rossmann
-Store mapping, model execution or empirical performance claims.
+The exact synthetic fixture and local profile are governed by the
+[controlled synthetic release contract](../../docs/PUBLIC_DEMO_RELEASE_CONTRACT.md). That contract
+continues to describe a private offline fixture with authored paths and illustrative bands. It is
+not a trained model, canonical Rossmann forecast, empirical uncertainty result or approved hosted
+release. The future Observatory needs its own typed request, output, uncertainty and provenance
+contracts for each approved evidence profile.
 
-The builder writes only a new fixed release-ID directory under ignored `artifacts/public_demo/`,
-refuses overwrite and atomically renames the staged two-file directory. The verifier accepts only
-exact filenames, canonical duplicate-free finite JSON, exact schemas/counts/identities and a trusted
-out-of-band manifest pin. Encoded limits are 5 MiB bundle and 64 KiB manifest before decoding.
-Path containment and symlink/Windows reparse checks reject aliases. Intrinsic verification checks
-configuration/provenance syntax; deterministic regeneration separately checks current code/environment.
-The bounded dependency-version grammar is ASCII. These checks do not prove rights, authorization
-or hard memory containment.
+## Bounded inference profile
 
-No Rossmann-derived rows, canonical run/model identities, raw source hashes, credentials,
-authorization records or protected outcomes are packaged. Keep originals and generated bytes ignored.
-Synthetic content demonstrates interfaces and arithmetic, without claims of historical forecasts,
-calibrated uncertainty, physical demand, real stockouts/savings, service guarantees or readiness
-for production.
+The preferred canonical profile uses the verified June 19, 2015 LightGBM development model, an
+explicit Store allowlist and H1–H14. The backend reuses the accepted global recursive engine and the
+frozen ordered 29 predictors. The initial supported request is bounded by one allowlisted Store and
+one H14 horizon. A seven-day view is a subset of the issued fourteen-day path.
 
-## Provider and service interfaces
-
-Construction requires `DemoProfile.CONTROLLED_SYNTHETIC`, an independently supplied lowercase
-64-character manifest SHA-256 and a trusted repository root. The fixed release directory is
-resolved internally. Verification and byte checks happen once; a recursively immutable snapshot
-and bounded indexes serve queries without filesystem reads. Missing/invalid/tampered/aliased/extra
-files fail closed with sanitized typed errors; there is no discovery, regeneration or fallback.
-
-`DemoServices` exposes `catalog`, `sales_history`, `forecast_issuance`, `forecast_uncertainty`,
-`model_comparison` and `inventory_comparison`. Reuse existing typed request DTOs, while synthetic
-result DTOs carry explicit synthetic provenance rather than false canonical phase/run provenance.
-Values, order, zeros, sparse keys, nulls, reasons and declarations remain saved, without service-side
-fitting, selection, simulation or arithmetic.
-
-| Query | Fixed supported scope |
+| Input or output | Contract |
 |---|---|
-| History | Stores 101/202/303, May 9–July 3, at most 56 inclusive calendar days |
-| Issuance | Three saved origins, exact H1–H14 paths, raw/operational distinction, `model_execution=none` |
-| Uncertainty | `(demo_fit_a, 2015-06-05)` or `(demo_fit_b, 2015-06-19)`; saved daily/cumulative availability |
-| Comparison | Fixed candidate/population/window/scope/metric/horizon/Store dimensions, at most 500 rows |
-| Inventory | Two fixed cases; Store filter affects policy detail only, while case aggregates retain all-Store denominators |
+| Model | `global_lightgbm_gbdt_regression_l1`, accepted trial A and 180 rounds, with exact model, category, recipe and environment identities |
+| Origin | June 19, 2015, if its fitted model and input history pass exact verification and release review |
+| Historical input | Observed Sales through the origin, including closed-day zeros; absent dates remain absent; no future values |
+| Future assumptions | Explicit origin-known promotion/holiday assumptions and planned Open for separate operational routing |
+| Recursive features | Rebuild exact-date lags/windows from actual history plus earlier predictions from this request |
+| Output | Raw and operational paths, clipping, availability reasons, uncertainty availability and artifact/request identities |
+| Uncertainty | Use only the matching frozen supported calibration. Preserve sparse strata and unavailable reasons; identify unsupported transport |
+| Training | No request-time training. Fitting a missing deployment artifact is a separately authorized offline operation |
 
-## API and dashboard contracts
+No future Sales, Customers, Customers-derived values, actual future Open, outcome-derived field or
+post-cutoff fit may enter the raw path. Complete raw prediction before routing known planned closure
+to zero. Unknown Open remains unknown. Preserve recursive failure policy and exact model category
+handling.
 
-`create_demo_app(profile=..., expected_manifest_sha256=..., repository_root=...)` in
-`app/demo_api.py` is an explicit factory, without a default public runtime. It exposes the same
-seven GET route paths as the canonical API, with strict query allowlists, duplicate rejection,
-bounded requests/responses, no GET body and sanitized JSON. Invalid queries map to 422;
-unavailable/invalid releases map to 503. `/health` means process liveness only. Success responses
-carry the synthetic evidence label, data and provenance. Existing canonical defaults stay intact.
+Canonical model and input artifacts require exact provenance, integrity, custody and redistribution
+approval. If canonical release cannot be approved, a genuinely trained synthetic model is a possible
+fallback after separate owner approval and instructor acceptance. Train and chronologically evaluate
+it using artificial data, independently calibrate uncertainty where supported, and label it clearly
+as a synthetic-model demonstration. Existing authored synthetic paths and fixed bands do not meet
+this fallback contract.
 
-The separate `demo_streamlit_app.py` calls verified Python services directly. Configure locally:
+## Inventory and monitoring views
 
-```powershell
-$env:ROSSMANN_DEMO_PROFILE = "controlled_synthetic_demo"
-$env:ROSSMANN_DEMO_MANIFEST_SHA256 = "<independently supplied lowercase 64-character SHA-256>"
-uv run --locked --extra dashboard streamlit run demo_streamlit_app.py
-```
+Inventory controls recalculate target, safety buffer and replenishment amounts through existing
+validated policy arithmetic. Preserve the accepted lead/review/protection timing, signed cumulative
+uncertainty, unavailable states, monetary basis and finite H14 episode accounting. A full paired
+simulation uses synthetic or separately authorized demand inputs and freezes targets before demand
+is revealed. Profile-specific outputs must identify their supported assumptions and policy identity.
 
-Obtain the pin through a trusted process outside the release manifest. These instructions are a
-local usage reference, without permission to publish a bundle or start a public listener.
+The Monitoring Center initially exposes the approved historical development replay. It identifies
+the replay dates, candidate, eligible population, denominators, source coverage and unavailable
+feature-drift inputs. A later Phase 13 replay uses its own accepted chronological procedure, only
+after its independent custody and release gates. Monitoring graphics never label a static example as
+observed execution or model drift.
 
-| Screen | Required interpretation |
+## Vercel proof of concept
+
+F07-P is an early, separately authorized proof of concept using reviewed wholly artificial content.
+It does not publish canonical history, models or final-period outcomes. If model loading is needed,
+use a separately identified synthetic-trained probe model under its own fitting authorization; an
+authored output fixture is not inference evidence. The proof tests runtime dependencies and the
+bounded inference interface planned for release, not Rossmann accuracy or canonical-model parity.
+
+Measure and record:
+
+- Locked-reference Python Linux import, native LightGBM/OpenMP compatibility and verified loading
+  of the identified artificial probe model.
+- Recursive prediction parity, feature order, model/category identity and explicit unavailable states.
+- The actual streamed event sequence for request validation, completed horizons, routing and any
+  requested inventory work. A failed or interrupted request must not appear completed.
+- Uncompressed Function bundle size, cold/warm load and inference latency, peak memory, concurrency,
+  request/response limits and the intended Vercel plan's limits.
+- Frontend deep-link routing, API CORS/origin behavior, deployment preview access, error handling,
+  rate and resource bounds, logging and rollback rehearsal.
+
+If streaming or another required limit fails, record the limitation and obtain an accepted design
+decision before depending on a different job or progress architecture. Passing a synthetic proof of
+concept establishes no Rossmann analytical accuracy or release rights.
+
+## Release and acceptance gates
+
+| Gate | Required evidence |
 |---|---|
-| Overview & Evidence | Synthetic source declaration, limitations, release identity and per-view availability |
-| Historical Sales | Authored fixture arithmetic, three synthetic Stores and bounded dates |
-| Forecast Explorer | Raw versus operational paths; saved Fit pairings; unavailable intervals/prefixes visible |
-| Model Comparison | Illustrative saved comparison, without empirical model-superiority claims |
-| Inventory Comparison | Monetary stock/turnover values, distinct simulated cost proxy, all-Store aggregate scope and unavailable cases |
+| Content and data rights | Exact bundle/profile, model and input identities, source and derived-content rights, no secret or protected outcome, owner approval |
+| Scientific correctness | Frozen 29-feature recipe, origin-safe history, future assumption availability, recursive parity, honest uncertainty and inventory semantics |
+| Platform feasibility | F07-P native-runtime and resource measurements fit the approved service plan |
+| Application behavior | Two-project API/frontend preview has bounded real requests, no mocked success paths, actual processing events and supported user-driven recomputation |
+| Security and reliability | Independent review, authentication/protection decisions, strict validation, least-content packaging, rate/concurrency bounds, sanitized logs, failure states and rollback plan |
+| Human acceptance | Named independent reviewer accepts the exact candidate; team visually tests real interactions and reconciles intended audience and hosting window |
+| Production authorization | Owner approves exact content and pin, two services, hosting/plan, audience/window and release operation after instructor/course disposition |
+| External acceptance | API and frontend URLs are reachable, integration and error behavior pass, content pin matches, and rollback/shutdown procedure is verified |
 
-Every screen retains synthetic labeling and relevant limitations. Health, bundle readiness and
-analytical-view availability are separate facts. No source browsing/uploads/downloads, on-demand
-training/inference, raw artifacts, protected outcomes or service-result cache is introduced.
+ADR-024's localhost boundary remains active until production authorization. A restricted cloud
+preview is also a cloud operation and needs its own specific authorization. Do not place protected
+July outcomes in either application. Do not infer artifact redistribution authority from local
+availability, a hash, a fixture binding or a deployment build. No public listener, Vercel project,
+purchase, domain or deployment is authorized by this plan.
 
-## Acceptance and release boundary
+Retire the existing Hugging Face static portal only after successful Vercel replacement and separate
+owner authorization. The current portal does not establish live FastAPI behavior or on-demand model
+inference.
 
-Use deterministic builder/verifier fixtures, corruption/resealed-manifest/path-alias probes,
-provider no-I/O/copy-safety tests, HTTP errors/limits, Streamlit AppTests, existing local security
-configuration and documented human visual acceptance. Keep fixture arithmetic separate from
-Rossmann analytical evidence. Review exact implementation/security and content before C; tests,
-AI review and local visual acceptance do not establish human GitHub approval or public delivery.
+## Independent course and analytical dependencies
 
-For release, specify the exact content and trusted pin, applicable rights, audience/window,
-host/resources, secret exclusions, recovery/rollback/shutdown and recorded external access checks.
-The existing static Hugging Face portal is separate from the proposed API/dashboard services;
-no approved public API/dashboard release exists. Broader monitoring, real scenario analysis and
-frozen final evaluation retain their separate [roadmap](../../docs/PROJECT_PLAN.md) dependencies and approvals.
+Vercel Observatory implementation does not automatically close the existing synthetic Milestone B
+or its WP5-B review finding. Record any such closeout only against the exact implementation and review
+criteria for that scope. WP1 metadata scenarios, F04-B protected final evaluation, real historical
+Sales packaging, feature-drift vectors, STL evidence and academic-integrity disposition each retain
+their own plans or approvals. Course execution must retain human team understanding, review and
+ownership under instructor policy.

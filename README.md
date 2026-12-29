@@ -52,13 +52,23 @@ enter raw predictions. Missing dates and unknown opening status remain explicit.
 Authorized Rossmann inputs → preparation → features → development forecasts
                                                    → comparison → uncertainty
 Synthetic operating scenarios + frozen forecasts   → inventory simulation
-Verified immutable results → Python services → FastAPI / Streamlit
-Controlled synthetic bundle → separate provider → synthetic API / Streamlit
+Verified evidence + approved model/history → shared Python services → FastAPI
+                                              → React / TypeScript / Vite Observatory
+Precomputed evidence + bounded on-demand recursive inference
 ```
 
-Streamlit calls Python services directly. The applications display precomputed evidence and do
-not train models or run simulations on request. The synthetic profile has explicit configuration
-and never falls back to canonical Rossmann artifacts.
+The approved future Observatory targets seven screens: Overview, Data Explorer, EDA Explorer,
+Forecast Lab, Model Comparison, Inventory Simulator and Monitoring Center. It retains precomputed
+evidence alongside actual request-time inference, using the verified June 19, 2015 model and an
+approved Store allowlist when artifact rights and integrity checks pass. Forecast progress must track
+backend events. Inventory results use validated project arithmetic. Monitoring labels its historical
+replay and evidence population.
+
+The target uses separate Vercel projects for FastAPI and the interactive frontend. This is an
+architecture objective, not an implementation or deployment claim. The existing Streamlit app and
+explicit controlled-synthetic profile remain local foundations. The profile uses authored example
+values and makes no canonical forecast or empirical uncertainty claim. See [ADR-031](docs/DECISIONS.md#adr-031--vercel-observatory-and-bounded-on-demand-forecasting)
+and the [remaining work and release gates](docs/PROJECT_PLAN.md).
 
 ## Results and limitations
 
@@ -140,18 +150,20 @@ and an independently supplied `ROSSMANN_DEMO_MANIFEST_SHA256` pin. Its controlle
 examples demonstrate interface behavior only. See the [demo plan](plans/active/public-course-demo.md)
 and [release contract](docs/PUBLIC_DEMO_RELEASE_CONTRACT.md).
 
-### Static demonstration portal (Hugging Face Spaces)
+### Existing static demonstration portal (Hugging Face Spaces)
 
-The existing Hugging Face Space is a static portal. Its page and static endpoint returned HTTP 200
-on December 27, 2026. The separately governed FastAPI and interactive Streamlit services remain
-localhost applications pending approved public release. Recorded portal links:
+The recorded portal is a static interface demonstration. It does not establish a working public
+FastAPI service or evidence of actual model inference. Its planned retirement follows successful
+replacement and separate owner authorization. The historical reachability check and recorded links
+are:
 
 - **Public Space:** [https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting](https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting)
 - **Static endpoint:** [https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space](https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space)
 - **Development Replay Monitoring Notebook:** [notebooks/03_model_monitoring_evidently.ipynb](notebooks/03_model_monitoring_evidently.ipynb)
 
 The corrective WP4 monitoring report is generated locally; its notebook and instructions are
-available in the repository. No public API/Streamlit release is established by the static portal.
+available in the repository. No public API or interactive Observatory release is established by the
+static portal.
 
 ## Repository structure
 
@@ -197,6 +209,12 @@ WP5-B release candidate has outstanding independent-review findings and remains 
 implementation. Phase 13 fixture slices are integrated; real final evaluation remains **PLANNED /
 NOT APPROVED**.
 
+ADR-031 records the Vercel Observatory target and on-demand inference contract. Neither is
+implemented or deployed. The June 19 model/history release, synthetic extension parameters, verified
+metadata scenarios, cross-model inventory impact, origin-safe feature-drift evidence, instructor
+authorship disposition, independent reviews and public release approvals remain outstanding. The
+project plan is the single work-package roadmap.
+
 ### Verified course reporting materials
 
 - [Detailed report (PDF)](reports/deliverables/Rossmann_Demand_Forecasting_Final_Report.pdf)
@@ -214,6 +232,6 @@ disclosed limitations. Instructor compliance remains blocked pending disposition
 of the mandatory live-service and team-authored-code requirements; weather and perishability
 extension fields also remain unimplemented.
 
-Development is frozen. Metadata scenario membership, independent WP1/WP4 acceptance, unavailable
-original STL outputs, protected final evaluation and release gates remain open. Current services
-stay on localhost. The [roadmap](docs/PROJECT_PLAN.md) records the remaining boundaries.
+Current services stay on localhost. Metadata scenario membership, independent WP1/WP4 acceptance,
+unavailable original STL outputs, protected final evaluation and Vercel release gates remain open.
+The [roadmap](docs/PROJECT_PLAN.md) records the remaining boundaries.

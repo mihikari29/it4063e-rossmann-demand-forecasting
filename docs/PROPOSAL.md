@@ -26,10 +26,11 @@ A seven-day view is a subset of H14. A 28-step extension requires separate desig
 the 28-day final period does not imply that forecasting capability.
 
 This proposal defines intended course delivery. [Progress](PROGRESS.md) owns demonstrated results
-and [the roadmap](PROJECT_PLAN.md) owns remaining dependencies. Local development analytics and
-applications are complete; real scenario analysis, supplementary STL findings, final replay/
-monitoring, public release, PDF and slides remain incomplete. This proposal grants no new source,
-method, execution or release approval.
+and the [roadmap](PROJECT_PLAN.md) owns remaining dependencies. The completed analytical foundation
+and verified December 2026 reporting materials coexist with unresolved course extensions, review,
+protected final-evaluation and release gates. Public Vercel deployment and actual on-demand
+inference are the approved target in [ADR-031](DECISIONS.md#adr-031--vercel-observatory-and-bounded-on-demand-forecasting).
+This proposal grants no additional data, model-fitting, preview or production-release authorization.
 
 ## 2. Objectives and analytical questions
 
@@ -40,31 +41,45 @@ Build a reproducible descriptive → predictive → prescriptive workflow that:
 - Compares Seasonal Naive, additive Holt-Winters and global recursive LightGBM fairly over the
   same chronological origins, observed eligible targets and supported Store-level scenarios.
 - Forecasts monetary Sales over H14 and assesses daily and cumulative uncertainty separately.
-- Translates supported forecasts into simulated targets/replenishment and paired service/cost/
-  sensitivity comparisons, retaining deterioration or no benefit.
-- Provides shared services, read-only FastAPI and Streamlit, then two public demonstration URLs
-  only after exact-content/rights/security/resource and owner-release approvals.
+- Translates supported forecasts into simulated targets/replenishment, paired service/cost/
+  sensitivity comparisons and direct matched cross-model inventory-impact comparisons, retaining
+  deterioration or no benefit.
+- Provides the Rossmann Analytics Observatory, read-only precomputed and actual on-demand FastAPI
+  modes, and the two public Vercel URLs only after the applicable content, rights, security, resource,
+  independent-review, instructor and owner-release gates.
 - Delivers monitoring and human retraining-review conditions, reproducible source/dictionary,
   a PDF report, slides and demonstration with human ownership and required AI-assistance disclosure.
 
 The accepted LightGBM selection remains fixed. Scenario analysis asks where and why it differs
 from simpler methods, without restarting selection or requiring every stratum to favor LightGBM.
-A matched cross-model inventory simulation is optional bonus work.
+Matched cross-model inventory impact is a remaining course-acceptance requirement. It must apply
+common supported inputs and explicit denominators without altering the accepted selection or
+inventory methodology.
 
 ### 2.3. Assignment requirement traceability
 
 | Course module | Implemented foundation | Remaining acceptance |
 |---|---|---|
-| Business understanding/data generation | Monetary Store-level problem, deterministic synthetic scenarios and dictionary | Disclose assumptions and conditional interpretation in final delivery |
-| EDA | Descriptive findings, notebooks and bounded weekly STL implementation | Authorized real STL input/execution and reviewed findings |
-| Data cleaning | Validation, checked joins, sparse dates/nulls/valid spikes preserved | Retain source limitations in final reporting |
-| Feature engineering | Fixed 29-predictor point-in-time contract | Preserve schema and origin-time information |
-| Model development | Three-model comparison, selection, frozen uncertainty and inventory development evidence | Real scenario comparison and authorized final evaluation |
-| Deployment | Shared services, local API/five-screen dashboard, separate synthetic adapters | Two reachable approved public URLs after release gates |
-| Monitoring | Validation/availability/KPI building blocks and selected descriptive replay design | Working report/dashboard, final results and approved human trigger policy |
-| Report/presentation | Reviewed development evidence | PDF, slides, demonstration, reproducibility and ownership/AI disclosure |
+| 1. Business Understanding and Data Generation | Monetary Store-level objective, deterministic synthetic supply-chain scenarios and conditional inventory KPIs | Complete business framing; add versioned synthetic weather-sensitivity, perishability and shelf-life fields and dictionary entries under approved ranges |
+| 2. Exploratory Data Analysis | Descriptive trends, seasonality, ACF, outliers, group comparisons and weekly STL implementation | Recover or authorizedly reproduce verified original STL components, figures and manifest; complete supported metadata scenarios |
+| 3. Data Cleaning | Validated joins, sparse dates, source nulls, closed-day zeros and valid spikes preserved | Retain source limitations and evidence through final reporting |
+| 4. Feature Engineering | Frozen point-in-time 29-predictor contract | Preserve schema, origin-safe history and recursive feature construction |
+| 5. Model Development | Chronological three-model comparison, accepted LightGBM recipe, frozen uncertainty and inventory development evidence | Authorized metadata scenarios, matched cross-model inventory impact and separately governed Phase 13 final evaluation |
+| 6. Model Deployment | Local read-only FastAPI and Streamlit foundation; separate controlled-synthetic adapters | Vercel FastAPI plus interactive Observatory; public precomputed and genuine on-demand modes following independent review and release gates |
+| 7. Model Monitoring | Reproducible local development replay, data-quality and performance evidence, descriptive Phase 13 method | Independent WP4 review, feature values for origin-safe drift analysis where authorized, approved Monitoring Center and human-review conditions |
+| 8. Final Report and Presentation | Corrected PDF, presentation and verified private archive at an earlier analytical snapshot | Reconcile newly accepted work; obtain instructor disposition for team-authored code/AI assistance; verify final archive, demonstration and submission |
 
 Fixtures and design/implementation approval cannot substitute for empirical results or delivered artifacts.
+
+The owner additionally requires actual on-demand inference, an interactive Vercel-hosted FastAPI
+service and a modern light-theme Observatory with Overview, Data Explorer, EDA Explorer, Forecast
+Lab, Model Comparison, Inventory Simulator and Monitoring Center. The screens must use genuine
+supported services and user inputs. Forecast progress reflects backend stages that actually
+executed. These owner requirements remain distinct from the eight official modules and the
+instructor's accepted monetary Store-level scope. Internal engineering commitments such as
+origin-safe features, source-faithful missingness, exact provenance and explicit unavailable states
+govern implementation without creating new observations or results. The [roadmap](PROJECT_PLAN.md)
+owns work-package dependencies and authorization gates.
 
 ## 5. Dataset and preparation
 
@@ -96,6 +111,8 @@ The [scenario specification](../plans/completed/phase-9-synthetic-inventory.md) 
 | Costs | c∈[.55,.85), annual a∈[.10,.30), goodwill g∈[.10,.75); holding=c*a/365, shortfall=(1-c)+g once |
 | Equivalent units | Display-only AverageUnitValue∈{5,10,20,50}, without SKU mapping |
 | Discount/promotion | Zero without synthetic promotion; typical [.05,.30), specified stress .40; never a Rossmann predictor |
+| Weather sensitivity | Proposed versioned synthetic Store-level sidecar indicator; unimplemented and not a Rossmann observation |
+| Perishability/shelf life | Proposed versioned synthetic sidecar indicator and conditional shelf-life value; unimplemented and not observed Store or product data |
 
 Use seed 4209, exact keyed SHA-256 draws, five paired replicates, eight synthetic families and a
 historical reference at June 5/June 19 origins. The conceptual additive path combines base, trend,
@@ -107,8 +124,10 @@ Common draws, paths, starts and seeds pair policies. Validate ranges, dependenci
 availability, counts and deterministic arithmetic. Unavailable anchors keep stock/demand null,
 including on closures. Designed replicates do not estimate scenario probabilities or statistical
 power. Synthetic paths never replace historical labels or retrain forecasts/uncertainty.
-Weather/perishability are optional unimplemented extensions. Public-demo fixtures have a separate
-seed/content contract and are not this generator's analytical output.
+The course-required weather/perishability extension is not yet implemented. Its field definitions,
+ranges and generation parameters require separate approval. The sidecar must preserve the existing
+Phase 9 schema/draws and stay outside the frozen LightGBM predictor contract. Public-demo fixtures
+have a separate seed/content contract and are not this generator's analytical output.
 
 ## 9. Leakage prevention and EDA
 
@@ -522,7 +541,9 @@ policy does not improve the trade-off.
 ## 20. Technology and application architecture
 
 Use Python, pandas/NumPy, CSV/Parquet/PyArrow, matplotlib, statsmodels, LightGBM, shared Python
-services, FastAPI and Streamlit, with `pyproject.toml` and generated `uv.lock`.
+services and FastAPI, with `pyproject.toml` and generated `uv.lock`. The approved future frontend
+uses React, TypeScript and Vite. The existing Streamlit application remains a local implementation
+and is not the new public Observatory target.
 Plotly/scikit-learn, SHAP, Evidently, Spark/PySpark and Docker remain optional only for a supported
 approved need. Distributed processing is unnecessary on the critical path.
 
@@ -530,25 +551,31 @@ approved need. Distributed processing is unnecessary on the critical path.
 Immutable source → validation/preparation → EDA + point-in-time features
  → Seasonal Naive / Holt-Winters / LightGBM → comparison/selection → uncertainty
 Synthetic operating scenarios + frozen forecasts → inventory-value engine
-Verified evidence → Python services → Streamlit + thin FastAPI
+Approved evidence + verified model/history → shared Python services + FastAPI
+                                      ↘ React / TypeScript / Vite Observatory
+Separate precomputed mode + actual bounded on-demand recursive mode
 Frozen final replay → monitoring → final report/presentation
-Separate controlled synthetic bundle → explicit provider → synthetic API + direct-service dashboard
 ```
 
-The five completed screens are Overview & Evidence, Historical Sales, Forecast Explorer, Model
-Comparison and Inventory Comparison. They select bounded saved Store/origin/Fit/case evidence,
-without request-time training, inference, simulation or unrestricted scenario editing. Potential
-stock/lead-time/service/unit-value editing, feature explanations/SHAP and business-alert controls
-are design concepts, without an implementation claim. Daily intervals, cumulative bounds, ROP,
-position, replenishment and equivalent units must retain their distinct semantics/availability.
+The approved Observatory has seven proposed screens: Overview, Data Explorer, EDA Explorer, Forecast
+Lab, Model Comparison, Inventory Simulator and Monitoring Center. Actual inference uses the verified
+June 19, 2015 LightGBM model, an approved Store allowlist and H1–H14, subject to artifact verification
+and release. Reuse the recursive engine and exact 29 predictors. Precomputed views stay separately
+available. Inventory changes recalculate supported decisions through existing validated policy
+arithmetic. Monitoring identifies its historical replay, data population and evidence status.
 
-Final delivery requires two public read-only URLs, using precomputed outputs if appropriate.
-Current runtime stays localhost; no public deployment or live URL exists. The separate synthetic
-profile labels authored fixture arithmetic on every view and never falls back to canonical inputs.
-Health, bundle readiness and analytical-view availability remain separate facts. The
-[release plan](../plans/active/public-course-demo.md) requires corrective review/closeout,
-exact-content/rights/provenance and independent security review, a trusted manifest pin, resource/
-rollback assessment, specific hosting/audience/window owner approval and external release/shutdown checks.
+Progress visualization follows backend events for validation, recursive horizons, routing, uncertainty
+and requested inventory calculations, subject to a verified deployment proof of concept. Animations
+do not imply work the backend did not execute. Unsupported data, models, intervals or monitoring
+remain unavailable with explicit reasons.
+
+The target is two separately reachable Vercel projects, one for FastAPI and one for the React frontend.
+Both public URLs, and retirement of the Hugging Face portal after replacement, remain pending their
+specific authorization. ADR-024's localhost boundary stays effective until then. The approved
+[Observatory plan](../plans/active/public-course-demo.md) retains exact content/rights/provenance,
+native-runtime, security, measured-resource, independent-review, external-acceptance and rollback
+gates. The existing offline controlled-synthetic fixture remains a separate, explicitly labelled
+test profile, without canonical Rossmann history or a trained-model claim.
 
 # 23. Model Monitoring
 
@@ -771,18 +798,18 @@ not an inference that all course requirements have been accepted.
 
 | Deliverable | Existing verified capability | Remaining delivery or approval gap |
 |---|---|---|
-| Source code on GitHub and reproducibility instructions | Repository contains reusable analytics, scripts, tests, notebooks, locked environment and CI; Phases 0–12 complete | Final handoff must incorporate reviewed remaining work, human ownership review and AI-assistance disclosure |
-| Complete Data Dictionary | [Dictionary](DATA_DICTIONARY.md) covers real fields, engineered predictors and synthetic inputs/output semantics | Check final emitted monitoring/release fields against their eventual approved contracts; do not claim fixture values are observations |
-| Processing/EDA/modelling notebooks and scripts | Implemented reusable pipeline, thin notebooks and development forecasting runners | Supplementary authorized STL findings and real-data scenario evidence pending |
+| Source code on GitHub and reproducibility instructions | Repository contains reusable analytics, scripts, tests, notebooks, locked environment and CI; Phases 0–12 complete | Reviewed remaining work, team ownership and instructor disposition of AI-assistance and code authorship |
+| Complete Data Dictionary | Real fields, engineered predictors and existing synthetic inputs/output semantics documented | Add approved weather, perishability, shelf-life and eventual inference/monitoring fields; distinguish all synthetic and observed values |
+| Processing/EDA/modelling notebooks and scripts | Implemented reusable pipeline, thin notebooks and development forecasting runners | Verified STL originals and authorized metadata-based scenario evidence |
 | Documented synthetic operational extension | Completed Phase 9 deterministic generator; documented assumptions/ranges/dependencies/seed/provenance | Keep synthetic stresses separate from actual Sales and synthetic public fixtures; no real operational-data claim |
 | Forecasting model and uncertainty evidence | Selected LightGBM trial A/180-round recipe and reviewed frozen Fit B; three-model development comparison | Sole frozen final replay remains unrun; no final performance/coverage guarantee |
-| Inventory decision-support engine | Completed Phase 10 origin-frozen monetary policy simulator and sensitivity analysis, including adverse findings | Authorized two-episode Phase 13 evidence pending; no continuous procurement or measured savings claim |
-| Public read-only FastAPI URL | Local API and separate controlled-synthetic adapter implemented | **PUBLIC DEPLOYMENT PENDING**: Milestone B closeout, C review and specific release authorization; no live URL to list |
-| Public Streamlit dashboard URL | Completed localhost dashboard and integrated separate synthetic dashboard | **PUBLIC DEPLOYMENT PENDING** under the same gated two-URL release; direct Python services remain supported |
-| Monitoring report or dashboard | Validation/availability and simulated-KPI building blocks; selected descriptive final-replay design | Replay monitoring/results pending; broader four-dimension delivery and human trigger policy need approved implementation and evidence |
-| PDF report | Proposal, contracts and development evidence available as inputs | Phase 14 final PDF not delivered |
-| Presentation slides | Scientific scope and evidence sources documented | Phase 14 slides not delivered |
-| Demonstration | Local API/UI implementation and controlled-synthetic interface examples exist | Authorized public demonstration and final live or recorded presentation remain pending |
+| Inventory decision-support engine | Completed Phase 10 origin-frozen monetary policy simulator and sensitivity analysis, including adverse findings | Matched cross-model impact evidence and separately authorized two-episode Phase 13 evidence; no actual procurement or savings claim |
+| Public read-only FastAPI service | Local saved-evidence API and separate synthetic adapter implemented | Vercel service and actual bounded on-demand inference remain **pending** rights, native-runtime, independent review, resource, owner and production gates |
+| Public interactive frontend | Local five-screen Streamlit and separate synthetic dashboard foundations | Seven-screen React/TypeScript Observatory and separately authorized Vercel frontend remain pending; no public URL is established |
+| Monitoring report or dashboard | WP4 development replay evidence and selected descriptive final-replay method | Independent WP4 review, actual feature-input evidence where authorized, interactive replay and approved human-review conditions |
+| PDF report | Corrected 23-page PDF verified with the earlier frozen submission snapshot | Reconcile subsequent authorized work and rerun document/archive acceptance |
+| Presentation slides | Corrected 19-slide presentation and rendered PDF verified with the earlier snapshot | Reconcile subsequent authorized work and verify final archive |
+| Demonstration and archive | Private archive and local applications recorded as verified at an earlier snapshot | Reproduce final package, obtain instructor/team disposition, pass public acceptance where authorized and record submission |
 
 The team remains accountable for understanding, reviewing and owning the source and analytical
 claims, and for disclosing AI assistance as required by course policy. AI-generated code or an

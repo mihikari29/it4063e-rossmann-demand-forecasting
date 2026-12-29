@@ -1,9 +1,8 @@
 # Public Demo Release Contract — Controlled Synthetic v1
 
-**Status:** Milestone A implementation contract under the
-[approved public-demo scope](DECISIONS.md#adr-030--narrow-public-course-demonstration-objective-and-synthetic-first-milestone-a).
-This document describes an offline
-release candidate. It grants no permission to publish its files or expose an application.
+**Status:** Exact-content contract for the existing controlled synthetic fixture, which remains an
+offline release candidate. ADR-031 supersedes ADR-030 as the future Observatory and hosting objective.
+This contract grants no permission to publish these files or expose an application.
 
 ## Purpose and evidence label
 
@@ -159,22 +158,28 @@ existing candidate. These checks address static aliases in the controlled local 
 not claim protection against privileged concurrent filesystem replacement. Generated files stay
 offline and untracked; the repository stores the schema, builder, verifier, tests and this contract.
 
-Milestone B must adapt the approved bundle to the existing six typed service categories and five
-screens. It may reuse DTOs where their meaning remains truthful. Existing `ArtifactProvenance` and
-`ResourceStatus` encode canonical Phase/run identities; those fields must not be filled with synthetic
-IDs as though they were canonical. Use a separately typed synthetic profile wrapper if the existing
-DTO cannot preserve the evidence and availability distinctions. Streamlit must keep direct Python
-service calls; the API and UI may share one immutable bundle/provider without making HTTP a required
-path. The public profile must be explicit, keep localhost defaults unchanged, and have no fallback
-to local canonical artifacts when its bundle is missing.
+The existing offline synthetic bundle is integrated with its synthetic API and Streamlit dashboard.
+Its prior Milestone B closeout and independent review findings remain tracked in the active
+[Observatory plan](../plans/active/public-course-demo.md). Existing `ArtifactProvenance` and
+`ResourceStatus` encode canonical Phase/run identities. Synthetic IDs cannot be represented as
+canonical identities. Keep the profile explicit and fail unavailable when its independently pinned
+bundle is missing.
+
+The Vercel Observatory has separate frontend, request, output, inference-progress and release-profile
+contracts. This synthetic bundle does not train or serialize a model, compute empirical uncertainty,
+provide canonical history, or satisfy on-demand inference. A trained synthetic-model fallback needs
+independent synthetic training and evaluation, its own model/provenance contract, owner approval and
+instructor acceptance. Do not expand this fixture's schema to imply those capabilities.
 
 ## Authorization boundary
 
-The [public-demo scope decision](DECISIONS.md#adr-030--narrow-public-course-demonstration-objective-and-synthetic-first-milestone-a)
-accepts the future two-URL objective and authorizes only offline synthetic Milestone A work.
+The [current public-delivery decision](DECISIONS.md#adr-031--vercel-observatory-and-bounded-on-demand-forecasting)
+sets the Vercel Observatory target. ADR-030's offline synthetic Milestone A scope is historical and
+only governs the existing bundle described here. Neither ADR authorizes publication or cloud access.
 The bundle is a private local release candidate, not `PUBLIC`, `RELEASED` or `COMPLETE`. Public
-content approval, redistribution-rights review, Milestone B, independent staging/security review,
-host selection/provisioning, purchases, deployment, public listeners and URL publication each remain
-outside this authorization. The [localhost restrictions](DECISIONS.md#adr-024---phase-12-localhost-only-demonstration-boundary)
-and the scientific, development-cutoff,
-holdout, Phase 13, WP1-L4, monitoring and scenario-analysis boundaries remain in force.
+content approval, redistribution-rights review, cloud preview and production release each require
+their own authorization. Vercel platform, security, resource, rollback, external-acceptance and
+independent-review gates remain in the [active Observatory plan](../plans/active/public-course-demo.md).
+The [localhost restrictions](DECISIONS.md#adr-024---phase-12-localhost-only-demonstration-boundary)
+and the scientific, development-cutoff, holdout, Phase 13, WP1-L4, monitoring and scenario-analysis
+boundaries remain in force.
