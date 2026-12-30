@@ -3,9 +3,11 @@
 The [proposal](PROPOSAL.md) defines the business scope and course requirements. [Progress and
 results](PROGRESS.md) owns verified evidence. [Decisions](DECISIONS.md) owns accepted methods and
 architecture. ADR-035 records owner authorization for two dedicated Vercel projects and its explicit
-canonical development-artifact allowlist. Applicable written third-party redistribution terms for
-the canonical model/history/metadata/forecast artifacts have not yet been provided or verified;
-protected evaluation remains separately unauthorized.
+canonical development-artifact allowlist. The official Kaggle data page labels the source **Subject
+to Competition Rules**, but no applicable third-party redistribution permission has been established
+for the v7 Booster, origin-censored history, Store metadata, or derived outputs. The release-manifest
+owner authorization does not establish those rights. Protected evaluation remains separately
+unauthorized.
 
 F01-R completed with `DESIGN_READY_WITH_OPEN_DECISIONS`. F01-E completed the documentation
 reconciliation within its authorized scope.
@@ -21,10 +23,10 @@ reconciliation within its authorized scope.
 | Data cleaning and feature engineering | Source-faithful preparation and frozen point-in-time predictor contract | Preserve sparse rows, missingness, origin boundaries and accepted 29-feature order |
 | Model development | Chronological three-candidate comparison, selected LightGBM and separate daily/cumulative uncertainty; F03 metadata comparisons reuse frozen candidates | Protected Phase 13 replay remains unauthorized and unverified under its own protocol |
 | Scenario and inventory decisions | WP1-C and WP3-A evidence plus F03-B metadata scenarios and F03-C matched zero-buffer, point-only synthetic inventory diagnostic | Independent Sol review; no physical inventory, realized savings or nominal service claim |
-| Canonical inference history | Corrected local API candidate includes the pinned June 19 Booster, static Store context and origin-censored Sales history; the exact file inventory is recorded in its release manifest | Applicable written third-party redistribution terms have not yet been provided or verified; no public upload has occurred |
-| Deployment | Dedicated `rossmann-demand-forecasting-api` and `rossmann-demand-forecasting-frontend` projects exist; corrected candidate and frontend configuration are prepared | Owner authorizes direct first-deployment Production after the rights condition is met. No Rossmann payload, URL or hosted acceptance exists yet |
+| Canonical inference history | Corrected local API candidate includes the pinned June 19 Booster, static Store context and origin-censored Sales history; the exact file inventory is recorded in its release manifest | The official data page refers to Competition Rules but does not establish a redistribution grant for these files. No public upload has occurred; preserve the local candidate until an applicable rights basis is documented |
+| Deployment | Dedicated `rossmann-demand-forecasting-api` and `rossmann-demand-forecasting-frontend` projects exist; corrected candidate and frontend configuration are prepared | Owner authorization covers the projects and candidate, not third-party redistribution. No Rossmann payload, URL or hosted acceptance exists |
 | Monitoring | WP4 development replay is served in the Observatory with date playback and supported metrics; feature drift is unavailable | Independent WP4 review and any origin-safe feature monitoring require applicable authorization |
-| Reporting and submission | Refreshed report and 20-slide Beamer presentation use the recovered official masters and current verified results; the final archive is rebuilt from the corrected v7 API candidate | No hosted URL or hosted screenshot is claimed while written third-party terms are pending; archive verification and final course acceptance remain distinct |
+| Reporting and submission | Refreshed report and 20-slide Beamer presentation use the recovered official masters and current verified results; the final archive is rebuilt from the corrected v7 API candidate | No hosted URL or hosted screenshot is claimed while third-party redistribution permission for the required canonical artifacts remains unestablished; archive verification and final course acceptance remain distinct |
 
 The exact eight module mapping and requirement sources are in the [proposal's traceability
 table](PROPOSAL.md#23-assignment-requirement-traceability). Instructor-approved monetary Store-level
@@ -65,7 +67,9 @@ F04-B stays on the existing final-evaluation protocol and does not gate June-ori
 corrected API candidate and frontend are prepared locally. Vercel requires a first Production
 deployment before a new project can create a Preview, and the owner has authorized direct Production
 deployment of the exact candidate; no placeholder is needed. Upload and hosted acceptance remain
-blocked until applicable written third-party redistribution terms are provided and verified.
+blocked because the official data page refers to Competition Rules without establishing
+redistribution permission for the Booster, source-derived runtime inputs, or saved evidence. Do not
+interpret ADR-035 or the candidate manifest's owner-authorization field as third-party permission.
 
 The December 31, 2026, 23:59 deadline does not shorten the accepted scientific, rights, security,
 authorship or release gates. If a required gate remains open, report the specific incomplete
@@ -89,12 +93,13 @@ data cutoff and exact artifact binding.
 
 ADR-035 records owner authorization for its exact June 19 development artifact allowlist to the two
 named Rossmann Vercel projects. It excludes raw source files and protected July outcomes. The owner
-also authorizes direct initial Production deployment of the exact candidate. Applicable written
-third-party terms covering redistribution of the fitted model, origin-censored Sales history, Store
-metadata and saved outputs have not yet been provided or verified. No Rossmann payload has been
-hosted, and no public URL or hosted acceptance result exists. Do not upload canonical artifacts until
-the terms are verified. No existing project may be repurposed; no purchase or protected-outcome access
-is authorized. Preserve the disclosed limitations and rollback behavior.
+also authorizes direct initial Production deployment of the exact candidate. The official Kaggle
+data page labels its license **Subject to Competition Rules**, and no applicable
+third-party redistribution grant for the fitted model, origin-censored Sales history, Store metadata,
+or saved outputs has been established. No Rossmann payload has been hosted, and no public URL or
+hosted acceptance result exists. Do not upload the affected canonical artifacts until their rights
+are established. No existing project may be repurposed; no purchase or protected-outcome access is
+authorized. Preserve the disclosed limitations and rollback behavior.
 
 ## Existing project gates
 

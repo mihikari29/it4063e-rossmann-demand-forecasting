@@ -20,6 +20,26 @@ and is no longer an acquisition blocker.
 
 These hashes identify the validated local snapshot. Raw files are immutable and ignored by Git.
 
+## Redistribution Status
+
+The official [competition data page](https://www.kaggle.com/competitions/rossmann-store-sales/data)
+labels the dataset license as **Subject to Competition Rules** and links the official
+[rules page](https://www.kaggle.com/competitions/rossmann-store-sales/rules). The repository has no
+captured copy of the rules accepted for this snapshot, no separate permission grant was supplied,
+and the available public-page retrieval did not expose the applicable rule text. No positive right
+to distribute competition data, the fitted model, or derived artifacts has therefore been verified.
+This records an unestablished permission basis; it does not claim the terms categorically prohibit
+every derived artifact. Owner authorization in ADR-035 is separate and does not establish
+third-party rights.
+
+Consequently, public distribution is not established for the v7 Booster
+(`artifacts/lightgbm/model_validation_3.txt`), origin-censored history
+(`data/interim/f04_local/f04-local-20261229/origin_history.parquet`), Store metadata
+(`data/interim/f04_local/f04-local-20261229/static_store_context.parquet`), or saved
+forecasts, intervals, comparisons, EDA, and monitoring outputs derived from the competition data.
+Do not upload those artifacts to a public host until applicable third-party permission is
+documented. The local canonical artifacts and methodology remain unchanged.
+
 ## Manual Kaggle Download
 
 Manual download is the currently verified acquisition path and does not require Kaggle API access:

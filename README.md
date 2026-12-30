@@ -270,10 +270,13 @@ historical monitoring replay. The final source snapshot preserves accepted forec
 methods. Protected July evaluation remains **PLANNED / NOT APPROVED**.
 
 The two dedicated Rossmann projects exist, and the corrected candidate and frontend configuration
-are prepared. No Rossmann payload has been hosted because the applicable written third-party
-redistribution terms have not yet been provided or verified. The owner authorized direct Production
-deployment once that condition is resolved. No public URL or hosted acceptance is claimed. The
-[roadmap](docs/PROJECT_PLAN.md) records the remaining release condition.
+are prepared. The official [Kaggle data page](https://www.kaggle.com/competitions/rossmann-store-sales/data)
+labels the dataset **Subject to Competition Rules**; no applicable third-party redistribution grant
+has been established for the fitted Booster, origin-censored history, Store metadata, or saved
+source-derived outputs. ADR-035 authorizes the owner-selected project and candidate but does not
+establish those third-party rights. No Rossmann payload has been hosted, and no public URL or hosted
+acceptance is claimed. The [roadmap](docs/PROJECT_PLAN.md) records the affected artifacts and
+remaining release condition.
 
 ### Final course reporting materials
 
