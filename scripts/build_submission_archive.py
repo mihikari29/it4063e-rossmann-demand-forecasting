@@ -12,8 +12,8 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 SCHEMA = "it4063e-rossmann-submission-v1"
-DEFAULT_CANDIDATE = Path("outputs/vercel/rossmann-demand-forecasting-api-candidate-20261230-v5")
-ARCHIVE_PREFIX = "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v5"
+DEFAULT_CANDIDATE = Path("outputs/vercel/rossmann-demand-forecasting-api-candidate-20261230-v6")
+ARCHIVE_PREFIX = "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v6"
 SOURCE_PREFIXES = (
     ".github/",
     ".streamlit/",
@@ -61,6 +61,17 @@ SOURCE_SUFFIXES = {
 }
 LATEX_BUILD_SUFFIXES = {".aux", ".log", ".out", ".toc", ".lof", ".lot", ".nav", ".snm", ".vrb"}
 STORED_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".parquet", ".zip", ".gz", ".xz", ".bz2"}
+GENERATED_DIRECTORIES = {
+    "__pycache__",
+    ".ipynb_checkpoints",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    "dist",
+    "node_modules",
+    "outputs",
+}
 
 
 def _sha256(path: Path) -> str:
@@ -100,9 +111,9 @@ def _tracked_files(root: Path) -> list[str]:
     for prefix in SOURCE_PREFIXES:
         directory = root / prefix.rstrip("/")
         if directory.is_dir():
-            files.update(
-                path.relative_to(root).as_posix() for path in directory.rglob("*") if path.is_file()
-            )
+            for path in directory.rglob("*"):
+                if path.is_file() and _include_extracted_source(root, path):
+                    files.add(path.relative_to(root).as_posix())
     return sorted(relative for relative in files if _include_tracked(relative))
 
 
@@ -112,6 +123,17 @@ def _include_tracked(relative: str) -> bool:
     if relative == "data/README.md":
         return True
     return relative.startswith(SOURCE_PREFIXES)
+
+
+def _include_extracted_source(root: Path, path: Path) -> bool:
+    relative = path.relative_to(root)
+    if any(part in GENERATED_DIRECTORIES for part in relative.parts):
+        return False
+    if path.name.lower().startswith(".env") or path.name.lower() == "secrets.toml":
+        return False
+    if path.suffix.lower() in LATEX_BUILD_SUFFIXES | {".pyc", ".tsbuildinfo"}:
+        return False
+    return True
 
 
 def _include_latex_source(relative: str) -> bool:
