@@ -1,0 +1,11 @@
+{
+  "name": "rossmann-release-browser-regressions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test release-races.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

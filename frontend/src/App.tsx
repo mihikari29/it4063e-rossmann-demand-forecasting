@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 const API_BASE = (import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
@@ -56,7 +56,7 @@ type Replay = {
   performance: ReplayPoint[];
   alerts: JsonRow[];
   data_quality: JsonRow[];
-  store_performance: JsonRow[];
+  store_count: number;
   uncertainty_coverage: JsonRow[];
   synthetic_business_kpis: JsonRow;
   summary: {
@@ -65,6 +65,39 @@ type Replay = {
     human_review_policy: JsonRow;
   };
 };
+type RequestToken = { signal: AbortSignal; isCurrent: () => boolean };
+
+function useRequestGuard(identity: string) {
+  const identityRef = useRef(identity);
+  const stateRef = useRef<{ generation: number; controller: AbortController | null }>({
+    generation: 0,
+    controller: null,
+  });
+  identityRef.current = identity;
+
+  const invalidate = useCallback(() => {
+    stateRef.current.generation += 1;
+    stateRef.current.controller?.abort();
+    stateRef.current.controller = null;
+  }, []);
+  const begin = useCallback((): RequestToken => {
+    stateRef.current.controller?.abort();
+    const controller = new AbortController();
+    const generation = stateRef.current.generation + 1;
+    const requestedIdentity = identityRef.current;
+    stateRef.current = { generation, controller };
+    return {
+      signal: controller.signal,
+      isCurrent: () => stateRef.current.generation === generation
+        && identityRef.current === requestedIdentity
+        && !controller.signal.aborted,
+    };
+  }, []);
+
+  useEffect(() => { invalidate(); }, [identity, invalidate]);
+  useEffect(() => () => invalidate(), [invalidate]);
+  return { begin, invalidate };
+}
 
 const navItems: { id: Screen; label: string; mark: string }[] = [
   { id: "overview", label: "Overview", mark: "01" },
@@ -76,8 +109,8 @@ const navItems: { id: Screen; label: string; mark: string }[] = [
   { id: "monitoring", label: "Monitoring center", mark: "07" },
 ];
 
-async function getJson<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`);
+async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, init);
   const payload = await response.json();
   if (!response.ok) {
     throw new Error(payload?.error?.message ?? `Request failed (${response.status})`);
@@ -302,18 +335,29 @@ function DataExplorer() {
   const [store, setStore] = useState<JsonRow | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const requestIdentity = JSON.stringify([storeId, startDate, endDate]);
+  const requestGuard = useRequestGuard(requestIdentity);
+
+  useEffect(() => {
+    setHistory([]);
+    setStore(null);
+    setLoading(false);
+    setError(null);
+  }, [requestIdentity]);
 
   async function loadData() {
+    const request = requestGuard.begin();
     setLoading(true); setError(null);
     try {
       const query = new URLSearchParams({ store_id: String(storeId), start_date: startDate, end_date: endDate });
       const [historyResult, catalogResult] = await Promise.all([
-        getJson<{ rows: HistoryPoint[] }>(`/api/v1/inference/history?${query}`),
-        getJson<{ rows: JsonRow[] }>(`/api/v1/inference/store-catalog?store_id=${storeId}`),
+        getJson<{ rows: HistoryPoint[] }>(`/api/v1/inference/history?${query}`, { signal: request.signal }),
+        getJson<{ rows: JsonRow[] }>(`/api/v1/inference/store-catalog?store_id=${storeId}`, { signal: request.signal }),
       ]);
+      if (!request.isCurrent()) return;
       setHistory(historyResult.rows); setStore(catalogResult.rows[0] ?? null);
-    } catch (cause) { setError((cause as Error).message); }
-    finally { setLoading(false); }
+    } catch (cause) { if (request.isCurrent()) setError((cause as Error).message); }
+    finally { if (request.isCurrent()) setLoading(false); }
   }
 
   useEffect(() => { void loadData(); }, []);
@@ -358,19 +402,20 @@ function EdaExplorer() {
   const [synthetic, setSynthetic] = useState<JsonRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const requestIdentity = JSON.stringify([storeId, dimension]);
+  const requestGuard = useRequestGuard(requestIdentity);
 
   useEffect(() => {
-    let live = true;
+    const request = requestGuard.begin();
     setLoading(true); setError(null);
     Promise.all([
-      getJson<JsonRow>(`/api/v1/eda/stl?store_id=${storeId}`),
-      getJson<{ rows: JsonRow[] }>(`/api/v1/eda/metadata-scenarios?dimension=${dimension}&scope=pooled&limit=100`),
-      getJson<JsonRow>("/api/v1/eda/synthetic-context"),
+      getJson<JsonRow>(`/api/v1/eda/stl?store_id=${storeId}`, { signal: request.signal }),
+      getJson<{ rows: JsonRow[] }>(`/api/v1/eda/metadata-scenarios?dimension=${dimension}&scope=pooled&limit=100`, { signal: request.signal }),
+      getJson<JsonRow>("/api/v1/eda/synthetic-context", { signal: request.signal }),
     ]).then(([stlResult, scenarioResult, syntheticResult]) => {
-      if (live) { setStl(stlResult); setScenarios(scenarioResult.rows); setSynthetic(syntheticResult); }
-    }).catch((cause: Error) => { if (live) setError(cause.message); }).finally(() => { if (live) setLoading(false); });
-    return () => { live = false; };
-  }, [storeId, dimension]);
+      if (request.isCurrent()) { setStl(stlResult); setScenarios(scenarioResult.rows); setSynthetic(syntheticResult); }
+    }).catch((cause: Error) => { if (request.isCurrent()) setError(cause.message); }).finally(() => { if (request.isCurrent()) setLoading(false); });
+  }, [requestIdentity]);
 
   const stlRows = (stl?.rows as JsonRow[] | undefined) ?? [];
   const syntheticCrossTab = (synthetic?.cross_tab as JsonRow[] | undefined) ?? [];
@@ -451,14 +496,20 @@ function ForecastLab() {
   const [history, setHistory] = useState<HistoryPoint[]>([]);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const requestIdentity = JSON.stringify([
+    mode, storeId, horizon, forecastOrigin, promo, stateHoliday, schoolHoliday, open,
+  ]);
+  const requestGuard = useRequestGuard(requestIdentity);
 
   useEffect(() => {
     setForecast(null);
     setUncertainty(null);
+    setHistory([]);
     setEvents([]);
     setError(null);
+    setRunning(false);
     setUncertaintyStatus("Not requested");
-  }, [storeId, horizon, mode, forecastOrigin, promo, stateHoliday, schoolHoliday, open]);
+  }, [requestIdentity]);
 
   const completedHorizons = events.filter((event) => event.event === "horizon_completed").length;
   const savedLoaded = events.some((event) => event.event === "precomputed_issuance_loaded");
@@ -466,6 +517,7 @@ function ForecastLab() {
   const activeStage = events.at(-1)?.event?.replaceAll("_", " ") ?? "Ready to run";
 
   async function generate() {
+    const request = requestGuard.begin();
     setError(null); setForecast(null); setEvents([]); setRunning(true);
     try {
       if (mode === "precomputed") {
@@ -479,7 +531,8 @@ function ForecastLab() {
             forecast_available: boolean;
             candidate_id: string;
           }[];
-        }>(`/api/v1/forecasts?store_id=${storeId}&forecast_origin=${forecastOrigin}`);
+        }>(`/api/v1/forecasts?store_id=${storeId}&forecast_origin=${forecastOrigin}`, { signal: request.signal });
+        if (!request.isCurrent()) return;
         const result: ForecastResult = {
           state: saved.state,
           mode: "precomputed",
@@ -503,13 +556,15 @@ function ForecastLab() {
         const start = new Date(`${forecastOrigin}T00:00:00Z`);
         start.setUTCDate(start.getUTCDate() - 27);
         const startDate = start.toISOString().slice(0, 10);
-        const historyResult = await getJson<{ rows: HistoryPoint[] }>(`/api/v1/inference/history?store_id=${storeId}&start_date=${startDate}&end_date=${forecastOrigin}`);
+        const historyResult = await getJson<{ rows: HistoryPoint[] }>(`/api/v1/inference/history?store_id=${storeId}&start_date=${startDate}&end_date=${forecastOrigin}`, { signal: request.signal });
+        if (!request.isCurrent()) return;
         setHistory(historyResult.rows);
         setForecast(result);
         const fitId = forecastOrigin === "2015-06-05" ? "A" : forecastOrigin === "2015-06-19" ? "B" : null;
         if (fitId) {
           try {
-            const savedUncertainty = await getJson<JsonRow>(`/api/v1/uncertainty?store_id=${storeId}&forecast_origin=${forecastOrigin}&fit_id=${fitId}`);
+            const savedUncertainty = await getJson<JsonRow>(`/api/v1/uncertainty?store_id=${storeId}&forecast_origin=${forecastOrigin}&fit_id=${fitId}`, { signal: request.signal });
+            if (!request.isCurrent()) return;
             setUncertainty(savedUncertainty);
             const intervals = (savedUncertainty.daily_intervals as DailyInterval[] | undefined) ?? [];
             const requestedPoints = saved.points.slice(0, horizon);
@@ -521,7 +576,7 @@ function ForecastLab() {
               ? `Fit ${fitId} · saved raw daily interval · ${available.length} of ${requestedPoints.length} requested horizons available`
               : `Fit ${fitId} · no available raw daily intervals for this Store and origin`);
           } catch (cause) {
-            setUncertaintyStatus(`Unavailable · ${(cause as Error).message}`);
+            if (request.isCurrent()) setUncertaintyStatus(`Unavailable · ${(cause as Error).message}`);
           }
         } else {
           setUncertaintyStatus("Unavailable · this saved origin has no compatible Phase 8 Fit A/B calibration");
@@ -541,9 +596,11 @@ function ForecastLab() {
       };
       const response = await fetch(`${API_BASE}/api/v1/on-demand/forecast/stream`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        signal: request.signal,
       });
       if (!response.ok || !response.body) {
         const payload = await response.json().catch(() => ({}));
+        if (!request.isCurrent()) return;
         throw new Error(payload?.error?.message ?? `Forecast request failed (${response.status})`);
       }
       const stream = response.body.getReader();
@@ -551,23 +608,26 @@ function ForecastLab() {
       let buffer = "";
       while (true) {
         const { value, done } = await stream.read();
+        if (!request.isCurrent()) return;
         buffer += decoder.decode(value, { stream: !done });
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
         for (const line of lines) {
           if (!line.trim()) continue;
           const event = JSON.parse(line) as StreamEvent;
-          setEvents((current) => [...current, event]);
-          if (event.event === "forecast_result" && event.result) setForecast(event.result);
+          if (!request.isCurrent()) return;
+          setEvents((current) => request.isCurrent() ? [...current, event] : current);
+          if (event.event === "forecast_result" && event.result && request.isCurrent()) setForecast(event.result);
           if (event.event === "failed") throw new Error(event.error?.message ?? "Forecast failed.");
         }
         if (done) break;
       }
-      const historyResult = await getJson<{ rows: HistoryPoint[] }>(`/api/v1/inference/history?store_id=${storeId}&start_date=2015-05-23&end_date=2015-06-19`);
+      const historyResult = await getJson<{ rows: HistoryPoint[] }>(`/api/v1/inference/history?store_id=${storeId}&start_date=2015-05-23&end_date=2015-06-19`, { signal: request.signal });
+      if (!request.isCurrent()) return;
       setHistory(historyResult.rows);
       setUncertaintyStatus("Unavailable · custom on-demand planning assumptions have no compatible saved Phase 8 calibration");
-    } catch (cause) { setError((cause as Error).message); }
-    finally { setRunning(false); }
+    } catch (cause) { if (request.isCurrent()) setError((cause as Error).message); }
+    finally { if (request.isCurrent()) setRunning(false); }
   }
 
   const startDate = history[0]?.date ?? forecast?.points[0]?.date;
@@ -668,25 +728,25 @@ function ModelComparison() {
   const [impactError, setImpactError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const requestGuard = useRequestGuard(dimension);
   useEffect(() => {
-    let live = true;
+    const request = requestGuard.begin();
     setLoading(true); setError(null);
     const apiDimension = dimension === "origin" || dimension === "all" ? "all" : dimension;
     const apiScope = dimension === "origin" ? "origin" : "pooled";
     Promise.all([
-      getJson<{ rows: JsonRow[] }>(`/api/v1/eda/metadata-scenarios?dimension=${apiDimension}&scope=${apiScope}&limit=200`),
-      getJson<{ rows: JsonRow[] }>("/api/v1/eda/metadata-scenarios?dimension=all&scope=pooled&limit=10"),
+      getJson<{ rows: JsonRow[] }>(`/api/v1/eda/metadata-scenarios?dimension=${apiDimension}&scope=${apiScope}&limit=200`, { signal: request.signal }),
+      getJson<{ rows: JsonRow[] }>("/api/v1/eda/metadata-scenarios?dimension=all&scope=pooled&limit=10", { signal: request.signal }),
     ]).then(([scenario, overall]) => {
-      if (live) {
+      if (request.isCurrent()) {
         setRows(scenario.rows);
         setPooled(overall.rows);
         const first = scenario.rows[0];
         setLevel(dimension === "origin" ? String(first?.forecast_origin ?? "") : dimension === "all" ? "all" : String(first?.level_value ?? ""));
       }
     })
-      .catch((cause: Error) => { if (live) setError(cause.message); })
-      .finally(() => { if (live) setLoading(false); });
-    return () => { live = false; };
+      .catch((cause: Error) => { if (request.isCurrent()) setError(cause.message); })
+      .finally(() => { if (request.isCurrent()) setLoading(false); });
   }, [dimension]);
 
   useEffect(() => {
@@ -789,6 +849,10 @@ function InventorySimulator() {
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const requestIdentity = JSON.stringify([
+    caseId, storeId, policyId, leadTime, coverage, holdingRate, penaltyRate, bufferProbability,
+  ]);
+  const requestGuard = useRequestGuard(requestIdentity);
 
   useEffect(() => {
     getJson<{ inventory_case_ids: string[] }>("/api/v1/catalog").then((value) => {
@@ -800,10 +864,12 @@ function InventorySimulator() {
   useEffect(() => {
     setSimulation(null);
     setError(null);
-  }, [caseId, storeId, policyId, leadTime, coverage, holdingRate, penaltyRate, bufferProbability]);
+    setRunning(false);
+  }, [requestIdentity]);
 
   async function runSimulation() {
     if (!caseId) return;
+    const request = requestGuard.begin();
     setRunning(true);
     setSimulation(null);
     setError(null);
@@ -811,6 +877,7 @@ function InventorySimulator() {
       const response = await fetch(`${API_BASE}/api/v1/inventory/recalculate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: request.signal,
         body: JSON.stringify({
           case_id: caseId,
           store_id: storeId,
@@ -825,12 +892,13 @@ function InventorySimulator() {
         }),
       });
       const payload = await response.json();
+      if (!request.isCurrent()) return;
       if (!response.ok) throw new Error(payload?.error?.message ?? `Simulation failed (${response.status})`);
       setSimulation(payload as JsonRow);
     } catch (cause) {
-      setError((cause as Error).message);
+      if (request.isCurrent()) setError((cause as Error).message);
     } finally {
-      setRunning(false);
+      if (request.isCurrent()) setRunning(false);
     }
   }
 
@@ -884,15 +952,40 @@ function InventorySimulator() {
 
 function MonitoringCenter() {
   const [replay, setReplay] = useState<Replay | null>(null);
+  const [storeReplay, setStoreReplay] = useState<{ store_id: number; rows: JsonRow[] } | null>(null);
   const [index, setIndex] = useState(0);
   const [storeId, setStoreId] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [storeLoading, setStoreLoading] = useState(true);
+  const [storeError, setStoreError] = useState<string | null>(null);
+  const replayRequest = useRequestGuard("monitoring-summary");
+  const storeRequest = useRequestGuard(String(storeId));
   useEffect(() => {
-    getJson<Replay>("/api/v1/monitoring/replay").then((value) => { setReplay(value); setIndex(Math.max(0, value.dates.length - 1)); })
-      .catch((cause: Error) => setError(cause.message)).finally(() => setLoading(false));
+    const request = replayRequest.begin();
+    getJson<Replay>("/api/v1/monitoring/replay", { signal: request.signal })
+      .then((value) => {
+        if (request.isCurrent()) {
+          setReplay(value);
+          setIndex(Math.max(0, value.dates.length - 1));
+        }
+      })
+      .catch((cause: Error) => { if (request.isCurrent()) setError(cause.message); })
+      .finally(() => { if (request.isCurrent()) setLoading(false); });
   }, []);
+  useEffect(() => {
+    const request = storeRequest.begin();
+    setStoreLoading(true);
+    setStoreError(null);
+    getJson<{ store_id: number; rows: JsonRow[] }>(
+      `/api/v1/monitoring/replay/stores?store_id=${storeId}`,
+      { signal: request.signal },
+    )
+      .then((value) => { if (request.isCurrent()) setStoreReplay(value); })
+      .catch((cause: Error) => { if (request.isCurrent()) setStoreError(cause.message); })
+      .finally(() => { if (request.isCurrent()) setStoreLoading(false); });
+  }, [storeId]);
   useEffect(() => {
     if (!playing || !replay) return;
     const handle = window.setInterval(() => setIndex((current) => {
@@ -919,7 +1012,7 @@ function MonitoringCenter() {
   const drift = replay?.summary.distribution_monitoring ?? {};
   const policy = replay?.summary.human_review_policy ?? {};
   const currentQuality = replay?.data_quality.filter((row) => row.period === "current") ?? [];
-  const storeRows = replay?.store_performance.filter((row) => Number(row.Store) === storeId) ?? [];
+  const storeRows = storeReplay?.store_id === storeId ? storeReplay.rows : [];
   const syntheticInventory = (replay?.synthetic_business_kpis.inventory_metrics as JsonRow[] | undefined) ?? [];
   return (
     <>
@@ -962,9 +1055,11 @@ function MonitoringCenter() {
             </Panel>
           </div>
           <div className="two-column-grid">
-            <Panel title="Store-level retrospective view" eyebrow="SUPPORTED STORE COMPARISON">
+            <Panel title="Store-level retrospective view" eyebrow={`${replay.store_count} SUPPORTED STORES`}>
               <div className="control-row compact"><label>Store<select value={storeId} onChange={(event) => setStoreId(Number(event.target.value))}>{Array.from({ length: 1115 }, (_, position) => position + 1).map((value) => <option key={value} value={value}>Store {value}</option>)}</select></label></div>
-              <div className="table-wrap"><table><thead><tr><th>Model</th><th>Reference rows</th><th>Current rows</th><th>Reference MAE</th><th>Current MAE</th><th>MAE change</th><th>Current open forecast availability</th></tr></thead><tbody>{storeRows.map((row, rowIndex) => <tr key={`${String(row.candidate_id)}-${rowIndex}`}><td>{String(row.candidate_label)}</td><td>{money(row.reference_eligible_rows)}</td><td>{money(row.current_eligible_rows)}</td><td>{money(row.reference_mae, 1)}</td><td>{money(row.current_mae, 1)}</td><td>{percent(row.mae_change_pct === null || row.mae_change_pct === undefined ? null : Number(row.mae_change_pct) / 100)}</td><td>{money(row.current_open_label_forecast_available_rows)} / {money(row.current_open_label_rows)}</td></tr>)}</tbody></table></div>
+              <StatusMessage loading={storeLoading || storeReplay?.store_id !== storeId} error={storeError} empty={!storeRows.length} emptyMessage="No supported Store metrics are available.">
+                <div className="table-wrap"><table><thead><tr><th>Model</th><th>Reference rows</th><th>Current rows</th><th>Reference MAE</th><th>Current MAE</th><th>MAE change</th><th>Current open forecast availability</th></tr></thead><tbody>{storeRows.map((row, rowIndex) => <tr key={`${String(row.candidate_id)}-${rowIndex}`}><td>{String(row.candidate_label)}</td><td>{money(row.reference_eligible_rows)}</td><td>{money(row.current_eligible_rows)}</td><td>{money(row.reference_mae, 1)}</td><td>{money(row.current_mae, 1)}</td><td>{percent(row.mae_change_pct === null || row.mae_change_pct === undefined ? null : Number(row.mae_change_pct) / 100)}</td><td>{money(row.current_open_label_forecast_available_rows)} / {money(row.current_open_label_rows)}</td></tr>)}</tbody></table></div>
+              </StatusMessage>
               <p className="small-note">Small Store populations are shown with their support counts; this descriptive view does not alter the pooled alert rule.</p>
             </Panel>
             <Panel title="Missing and invalid values" eyebrow="CURRENT 14-DAY REPLAY">

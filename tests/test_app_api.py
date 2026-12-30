@@ -213,6 +213,8 @@ def test_app_preserves_read_only_routes_and_adds_bounded_inference_routes(
         ("/api/v1/on-demand/forecast", "POST"),
         ("/api/v1/on-demand/forecast/stream", "POST"),
         ("/api/v1/eda/cross-model-inventory", "GET"),
+        ("/api/v1/monitoring/replay", "GET"),
+        ("/api/v1/monitoring/replay/stores", "GET"),
     }.issubset(routes)
 
 
@@ -291,6 +293,47 @@ class _FakeEvidenceRuntime:
                 }
             ],
         }
+
+    def monitoring_replay(self) -> dict[str, object]:
+        return {
+            "state": "available",
+            "dates": ["2015-07-02", "2015-07-03"],
+            "store_count": 1115,
+            "performance": [{"mae": 794.3741}],
+            "store_performance": [],
+        }
+
+    def monitoring_store_performance(self, store_id: int) -> dict[str, object]:
+        return {
+            "state": "available",
+            "store_id": store_id,
+            "rows": [{"Store": store_id, "current_mae": 800.0}],
+        }
+
+
+def test_monitoring_replay_summary_and_store_details_are_bounded() -> None:
+    class MonitoringServices:
+        def daily_interval_coverage(self):
+            return {"state": "available", "fit_id": "B", "coverage": 0.91}
+
+    runtime = _FakeEvidenceRuntime()
+    client = TestClient(create_app(MonitoringServices(), evidence_runtime=runtime))
+
+    summary = client.get("/api/v1/monitoring/replay")
+    details = client.get("/api/v1/monitoring/replay/stores", params={"store_id": 1})
+
+    assert summary.status_code == 200
+    assert summary.json()["store_count"] == 1115
+    assert summary.json()["performance"] == [{"mae": 794.3741}]
+    assert summary.json()["store_performance"] == []
+    assert details.status_code == 200
+    assert details.json()["store_id"] == 1
+    assert details.json()["rows"] == [{"Store": 1, "current_mae": 800.0}]
+    assert len(summary.content) < 4_500_000
+    assert len(details.content) < 4_500_000
+
+    invalid = client.get("/api/v1/monitoring/replay/stores", params={"store_id": 1116})
+    assert invalid.status_code == 422
 
 
 def test_metadata_scenarios_exposes_mape_as_percent_points(fixture_store: FixtureStore) -> None:

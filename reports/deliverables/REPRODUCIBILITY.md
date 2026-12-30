@@ -20,12 +20,12 @@ npm --prefix frontend ci
 npm --prefix frontend run build
 ```
 
-The archive's `deployment/artifacts/rossmann-demand-forecasting-api-candidate-v6/` directory is a
+The archive's `deployment/artifacts/rossmann-demand-forecasting-api-candidate-v7/` directory is a
 self-contained deployment bundle with a pinned runtime manifest. Start the API from the project root
 with the root locked API environment:
 
 ```powershell
-$bundle = (Resolve-Path "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v6").Path
+$bundle = (Resolve-Path "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v7").Path
 uv run --locked --extra api python -m uvicorn app:app --app-dir $bundle --host 127.0.0.1 --port 8000
 ```
 
@@ -48,10 +48,12 @@ The archive is ZIP-compatible and includes its source revision in the manifest. 
 packager from an extracted copy is supported with:
 
 ```powershell
-uv run --locked python scripts/build_submission_archive.py --candidate deployment/artifacts/rossmann-demand-forecasting-api-candidate-v6
+uv run --locked python scripts/build_submission_archive.py --candidate deployment/artifacts/rossmann-demand-forecasting-api-candidate-v7
 ```
 
-Public deployment is not claimed. The two Vercel projects exist, but the initial Production
-bootstrap decision and the independent F07-R release review remain open. The report and deck contain
-analytical figures and an architecture diagram; fresh screenshots of the React Observatory are not
-included.
+Public deployment is not claimed. The two dedicated projects exist, and the owner authorized direct
+initial Production deployment of the corrected candidate. Upload remains on hold until applicable
+written third-party terms for public redistribution of the fitted model, origin-censored history,
+Store metadata and saved forecast artifacts are provided and verified. Vercel's first-deployment
+Production requirement is compatible with the authorized direct deployment. Local Playwright smoke
+captures cover all seven screens at desktop and mobile sizes; they do not establish hosted acceptance.

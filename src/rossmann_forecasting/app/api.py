@@ -326,6 +326,11 @@ def create_app(
             }
         return _dto_response(result)
 
+    @application.get("/api/v1/monitoring/replay/stores")
+    def monitoring_store_replay(request: Request, store_id: StoreId) -> JSONResponse:
+        _reject_unexpected_query(request, {"store_id"}, ArtifactSelector.PHASE7_MODEL_COMPARISON)
+        return _dto_response(evidence.monitoring_store_performance(store_id))
+
     @application.post("/api/v1/on-demand/forecast")
     def on_demand_forecast(payload: OnDemandForecastRequest) -> JSONResponse:
         try:

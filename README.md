@@ -66,13 +66,14 @@ Its turnover equivalents and cost proxies are not physical stock or observed sav
 evidence stays visibly unavailable. Monitoring labels its historical development replay and evidence
 population.
 
-The owner authorized two dedicated Vercel projects and public distribution of the explicit
-development artifact allowlist in ADR-035. The projects and deployable candidates are prepared, but
-the Rossmann API and frontend are not hosted. Vercel requires the first deployment to each new
-project to target Production. Empty, non-Rossmann bootstrap content has not been authorized, and the
-canonical candidate still requires independent F07-R review before Production. The existing
-Streamlit app and explicit controlled-synthetic profile remain local foundations. It uses authored
-example values and makes no canonical forecast or empirical uncertainty claim. See
+ADR-035 records owner authorization for the two dedicated Vercel projects and the explicit
+development artifact allowlist. The corrected API candidate and frontend are prepared locally, but
+the Rossmann API and frontend are not hosted. Applicable written third-party terms for redistributing
+the fitted model, origin-censored Sales history, Store metadata and saved forecasts have not yet been
+provided or verified. The owner has authorized direct first-deployment Production; Vercel's platform
+requirement does not call for a placeholder project deployment. The existing Streamlit app and
+explicit controlled-synthetic profile remain local foundations. It uses authored example values and
+makes no canonical forecast or empirical uncertainty claim. See
 [ADR-035](docs/DECISIONS.md#adr-035--owner-authorized-canonical-development-release)
 and the [remaining work and release gates](docs/PROJECT_PLAN.md).
 
@@ -200,8 +201,9 @@ For example, request
 The regular source checkout keeps generated runtime artifacts ignored; the final Group 13 archive
 includes the exact ADR-035 allowlisted API candidate for local reproduction. Dependent routes in a
 checkout without those artifacts return sanitized `503` responses while health remains available.
-ADR-035 authorizes public distribution of the listed canonical development bundle, but authorization
-is separate from an actual hosted deployment. No public URL or hosted inference is claimed. See the
+ADR-035 records owner authorization for the listed canonical development bundle, separate from the
+third-party rights terms still needed to establish public redistribution. No public URL or hosted
+inference is claimed. See the
 [local application guide](docs/LOCAL_APPLICATION.md) for requirements and recovery.
 
 The separate `demo_streamlit_app.py` requires both `ROSSMANN_DEMO_PROFILE=controlled_synthetic_demo`
@@ -267,12 +269,11 @@ recursive inference, synthetic inventory recalculation through the accepted Phas
 historical monitoring replay. The final source snapshot preserves accepted forecasting and inventory
 methods. Protected July evaluation remains **PLANNED / NOT APPROVED**.
 
-The owner authorized two dedicated Vercel projects and the ADR-035 artifact allowlist. Both projects
-exist, and the API candidate and frontend configuration are prepared. No Rossmann payload has been
-hosted: Vercel rejected a Preview-first deployment because a new project must first receive a
-Production deployment. Placeholder publication has not been authorized, and F07-R review remains
-open. No public URL or hosted acceptance is claimed. The [roadmap](docs/PROJECT_PLAN.md) records
-these release gates.
+The two dedicated Rossmann projects exist, and the corrected candidate and frontend configuration
+are prepared. No Rossmann payload has been hosted because the applicable written third-party
+redistribution terms have not yet been provided or verified. The owner authorized direct Production
+deployment once that condition is resolved. No public URL or hosted acceptance is claimed. The
+[roadmap](docs/PROJECT_PLAN.md) records the remaining release condition.
 
 ### Final course reporting materials
 
@@ -290,5 +291,6 @@ The report and Beamer deck use the recovered official templates and the current 
 The report retains the confirmed five-member roster and contribution shares. The older PPTX file is
 a historical compatibility copy and is excluded from the final archive; the editable Beamer source,
 theme and required image assets are included. The report uses analytical figures and an application
-architecture diagram; no fresh React UI screenshots were captured. The archive includes the exact
-ADR-035 API candidate and excludes raw Rossmann source files and protected July outcomes.
+architecture diagram. Playwright captured local desktop and mobile evidence for all seven screens;
+these are not hosted screenshots. The archive includes the exact ADR-035 API candidate and excludes
+raw Rossmann source files and protected July outcomes.

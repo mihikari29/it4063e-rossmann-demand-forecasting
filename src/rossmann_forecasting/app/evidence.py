@@ -462,7 +462,7 @@ class LocalEvidenceRuntime:
             "performance": _records_with_json_nulls(performance),
             "alerts": _records_with_json_nulls(current_alerts),
             "data_quality": _records_with_json_nulls(quality),
-            "store_performance": _records_with_json_nulls(store_performance),
+            "store_count": int(store_performance["Store"].nunique()),
             "distributions": _records_with_json_nulls(distributions),
             "summary": {
                 "data_quality": summary["data_quality"],
@@ -472,4 +472,46 @@ class LocalEvidenceRuntime:
             "interpretation": (
                 "precomputed retrospective development replay; no live production feed"
             ),
+        }
+
+    def monitoring_store_performance(self, store_id: int) -> dict[str, Any]:
+        """Return only one Store's rows for the bounded historical replay detail view."""
+        base = self.root / "reports/generated/development_monitoring"
+        try:
+            pointer = json.loads((base / "current.json").read_text(encoding="utf-8"))
+            execution_id = pointer["execution_id"]
+            if (
+                pointer.get("schema_version") != "development_replay_monitoring_current_v1"
+                or re.fullmatch(r"\d{8}T\d{6}\.\d{6}Z", execution_id, re.ASCII) is None
+            ):
+                raise ValueError("Invalid monitoring pointer.")
+            directory = base / execution_id
+            manifest = _read_pinned_manifest(
+                directory / "manifest.json", MONITORING_MANIFEST_SHA256
+            )
+            if (
+                manifest.get("execution_id") != execution_id
+                or manifest.get("configuration", {}).get("current_end") != "2015-07-03"
+                or manifest.get("input_artifacts", {}).get("final_holdout_outcomes_read_or_hashed")
+                is not False
+            ):
+                raise ValueError("Monitoring artifact is outside the approved replay boundary.")
+            stores = _verified_csv(
+                directory,
+                manifest,
+                "monitoring_stores.csv",
+                output_map="output_file_identity",
+            )
+        except LocalEvidenceUnavailable:
+            raise
+        except Exception as error:
+            raise LocalEvidenceUnavailable(
+                "The local monitoring replay is unavailable or invalid."
+            ) from error
+        selected = stores.loc[stores["Store"].eq(store_id)]
+        return {
+            "state": "available",
+            "execution_id": execution_id,
+            "store_id": store_id,
+            "rows": _records_with_json_nulls(selected),
         }

@@ -12,8 +12,8 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 SCHEMA = "it4063e-rossmann-submission-v1"
-DEFAULT_CANDIDATE = Path("outputs/vercel/rossmann-demand-forecasting-api-candidate-20261230-v6")
-ARCHIVE_PREFIX = "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v6"
+DEFAULT_CANDIDATE = Path("outputs/vercel/rossmann-demand-forecasting-api-candidate-20261230-v7")
+ARCHIVE_PREFIX = "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v7"
 SOURCE_PREFIXES = (
     ".github/",
     ".streamlit/",

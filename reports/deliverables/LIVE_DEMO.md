@@ -1,14 +1,16 @@
 # Local Observatory Demo
 
 The Rossmann API and React Observatory are prepared for local loopback use. No public Vercel URL is
-available yet, and this guide does not describe a hosted service.
+available yet. The corrected local application passed Playwright checks at desktop and mobile sizes;
+no hosted behavior is claimed. Public upload awaits applicable written third-party redistribution
+terms for the canonical model and data-derived artifacts.
 
 ## Start the API
 
 From the extracted project root in PowerShell:
 
 ```powershell
-$bundle = (Resolve-Path "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v6").Path
+$bundle = (Resolve-Path "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v7").Path
 uv run --locked --extra api python -m uvicorn app:app --app-dir $bundle --host 127.0.0.1 --port 8000
 ```
 

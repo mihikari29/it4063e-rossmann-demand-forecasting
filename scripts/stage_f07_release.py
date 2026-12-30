@@ -34,9 +34,17 @@ DATA_DIRECTORIES = (
     f"data/processed/synthetic_inventory/{PHASE9_RUN}",
     f"data/processed/inventory_simulation/{PHASE10_RUN}",
     f"data/interim/f04_local/{F04_RUN}",
-    f"reports/generated/f03_local/{F03_RUN}/stl",
-    f"reports/generated/f03_local/{F03_RUN}/metadata-horizon-mape-20261230-v3",
-    f"reports/generated/synthetic_context_eda/{F02_RUN}",
+)
+EVIDENCE_FILES = (
+    f"reports/generated/f03_local/{F03_RUN}/stl/manifest.json",
+    f"reports/generated/f03_local/{F03_RUN}/stl/components.csv",
+    f"reports/generated/f03_local/{F03_RUN}/metadata-horizon-mape-20261230-v3/manifest.json",
+    f"reports/generated/f03_local/{F03_RUN}/metadata-horizon-mape-20261230-v3/metrics.csv",
+    f"reports/generated/f03_local/{F03_RUN}/metadata-horizon-mape-20261230-v3/support.csv",
+    f"reports/generated/f03_local/{F03_RUN}/metadata-horizon-mape-20261230-v3/forecast_coverage.csv",
+    f"reports/generated/f03_local/{F03_RUN}/metadata-horizon-mape-20261230-v3/mape.csv",
+    f"reports/generated/synthetic_context_eda/{F02_RUN}/manifest.json",
+    f"reports/generated/synthetic_context_eda/{F02_RUN}/weather_perishability_crosstab.csv",
 )
 F03C_FILES = (
     "manifest.json",
@@ -44,8 +52,6 @@ F03C_FILES = (
     "forecast_metrics.csv",
     "inventory_metrics.csv",
     "paired_inventory_comparisons.csv",
-    "matched_inventory_cost.png",
-    "report.md",
 )
 MONITORING_FILES = (
     "manifest.json",
@@ -114,7 +120,9 @@ def _copy(root: Path, stage: Path, relative: str) -> None:
     shutil.copy2(source, destination)
 
 
-def _copy_tree(root: Path, stage: Path, relative: str) -> None:
+def _copy_tree(
+    root: Path, stage: Path, relative: str, *, excluded_names: tuple[str, ...] = ()
+) -> None:
     source = root / relative
     destination = stage / relative
     if not source.is_dir():
@@ -123,7 +131,7 @@ def _copy_tree(root: Path, stage: Path, relative: str) -> None:
         source,
         destination,
         dirs_exist_ok=True,
-        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", *excluded_names),
     )
 
 
@@ -148,7 +156,9 @@ def stage_release(root: Path, output: Path) -> tuple[Path, str]:
     output.mkdir(parents=True)
     for relative in DATA_DIRECTORIES:
         _copy_tree(root, output, relative)
-    _copy_tree(root, output, "src/rossmann_forecasting")
+    for relative in EVIDENCE_FILES:
+        _copy(root, output, relative)
+    _copy_tree(root, output, "src/rossmann_forecasting", excluded_names=("phase13",))
     _copy(root, output, "data/interim/preparation_manifest.json")
 
     source_f03c = root / "reports" / "generated" / "f03c_local" / F03C_RUN
@@ -203,6 +213,7 @@ def stage_release(root: Path, output: Path) -> tuple[Path, str]:
             "output": output.relative_to(root).as_posix(),
             "authorized_projects": [API_PROJECT, FRONTEND_PROJECT],
             "included_data_directories": list(DATA_DIRECTORIES),
+            "included_evidence_files": list(EVIDENCE_FILES),
             "f03c_run": F03C_RUN,
             "development_monitoring_run": MONITORING_RUN,
         },
@@ -277,7 +288,7 @@ def main() -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("outputs/vercel/rossmann-demand-forecasting-api-candidate-20261230-v3"),
+        default=Path("outputs/vercel/rossmann-demand-forecasting-api-candidate-20261230-v7"),
     )
     arguments = parser.parse_args()
     root = Path(__file__).resolve().parents[1]

@@ -21,6 +21,7 @@ ENV/
 
 # Frontend dependencies and build output
 frontend/node_modules/
+tests/browser/node_modules/
 frontend/dist/
 *.tsbuildinfo
 
