@@ -55,6 +55,11 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _records_with_json_nulls(frame: pd.DataFrame) -> list[dict[str, Any]]:
+    """Keep source-missing CSV values as JSON nulls; json_safe still rejects infinities."""
+    return frame.astype(object).where(pd.notna(frame), None).to_dict(orient="records")
+
+
 def _read_pinned_manifest(path: Path, expected_sha256: str) -> dict[str, Any]:
     try:
         if not path.is_file() or _sha256(path) != expected_sha256:
@@ -106,9 +111,10 @@ def _verified_csv(
 
 def _stl_serial_diagnostics(selected: pd.DataFrame) -> tuple[dict[str, Any], dict[str, Any]]:
     sales = selected["ObservedSales"].astype("float64")
+    values = sales.to_numpy(copy=False)
     acf_rows: list[dict[str, Any]] = []
     for lag in range(1, min(28, len(sales) - 1) + 1):
-        correlation = sales.iloc[:-lag].corr(sales.iloc[lag:])
+        correlation = pd.Series(values[:-lag]).corr(pd.Series(values[lag:]))
         acf_rows.append(
             {
                 "lag": lag,
@@ -425,6 +431,12 @@ class LocalEvidenceRuntime:
         quality = _verified_csv(
             directory, manifest, "monitoring_data_quality.csv", output_map="output_file_identity"
         )
+        store_performance = _verified_csv(
+            directory, manifest, "monitoring_stores.csv", output_map="output_file_identity"
+        )
+        distributions = _verified_csv(
+            directory, manifest, "monitoring_distributions.csv", output_map="output_file_identity"
+        )
         summary_file = directory / summary_path
         expected = manifest["output_file_identity"][summary_path]
         if (
@@ -447,9 +459,11 @@ class LocalEvidenceRuntime:
             "start_date": dates[0] if dates else None,
             "end_date": dates[-1] if dates else None,
             "dates": dates,
-            "performance": daily.to_dict(orient="records"),
-            "alerts": current_alerts.to_dict(orient="records"),
-            "data_quality": quality.to_dict(orient="records"),
+            "performance": _records_with_json_nulls(performance),
+            "alerts": _records_with_json_nulls(current_alerts),
+            "data_quality": _records_with_json_nulls(quality),
+            "store_performance": _records_with_json_nulls(store_performance),
+            "distributions": _records_with_json_nulls(distributions),
             "summary": {
                 "data_quality": summary["data_quality"],
                 "distribution_monitoring": summary["distribution_monitoring"],

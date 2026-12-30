@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import lightgbm as lgb
+import numpy as np
 import pandas as pd
 
 from rossmann_forecasting.data.paths import repository_root
@@ -39,7 +40,16 @@ _STATIC_FIELDS = (
     "Promo2SinceYear",
     "PromoInterval",
 )
+_NULLABLE_STATIC_NUMERIC_FIELDS = (
+    "CompetitionDistance",
+    "CompetitionOpenSinceMonth",
+    "CompetitionOpenSinceYear",
+    "Promo2SinceWeek",
+    "Promo2SinceYear",
+)
 _PLANNING_FIELDS = ("Promo", "StateHoliday", "SchoolHoliday")
+_PUBLIC_RELEASE_SCHEMA = "rossmann-canonical-development-release-v1"
+_PUBLIC_RELEASE_PROFILE = "canonical_development_through_2015-07-03"
 
 
 class LocalInferenceUnavailable(RuntimeError):
@@ -66,9 +76,26 @@ def _emit(
 class LocalInferenceRuntime:
     """Lazily verify local model/context files and run bounded recursive paths."""
 
-    def __init__(self, root: str | Path | None = None, run_id: str | None = None) -> None:
+    def __init__(
+        self,
+        root: str | Path | None = None,
+        run_id: str | None = None,
+        *,
+        release_manifest_path: str | Path | None = None,
+        expected_release_manifest_sha256: str | None = None,
+    ) -> None:
         self.root = Path(root or repository_root()).resolve()
         self.run_id = run_id or DEFAULT_RUN_ID
+        if (release_manifest_path is None) != (expected_release_manifest_sha256 is None):
+            raise ValueError("A public release manifest path and hash must be supplied together.")
+        if expected_release_manifest_sha256 is not None and not re.fullmatch(
+            r"[0-9a-f]{64}", expected_release_manifest_sha256, flags=re.ASCII
+        ):
+            raise ValueError("The public release manifest hash must be a lowercase SHA-256.")
+        self.release_manifest_path = (
+            None if release_manifest_path is None else Path(release_manifest_path).resolve()
+        )
+        self.expected_release_manifest_sha256 = expected_release_manifest_sha256
         self.bundle_dir = self.root / "data/interim/f04_local" / self.run_id
         self._load_lock = threading.Lock()
         self._inference_lock = threading.Lock()
@@ -79,6 +106,34 @@ class LocalInferenceRuntime:
         self._store_context: pd.DataFrame | None = None
         self._manifest: dict[str, Any] | None = None
         self._metadata: dict[str, Any] | None = None
+        self._release: dict[str, Any] | None = None
+
+    def _read_public_release_manifest(self) -> dict[str, Any] | None:
+        if self.release_manifest_path is None:
+            return None
+        if _sha256(self.release_manifest_path) != self.expected_release_manifest_sha256:
+            raise ValueError("The public release manifest identity is not pinned.")
+        release = json.loads(self.release_manifest_path.read_text(encoding="utf-8"))
+        if (
+            not isinstance(release, dict)
+            or release.get("schema_version") != _PUBLIC_RELEASE_SCHEMA
+            or release.get("release_profile") != _PUBLIC_RELEASE_PROFILE
+            or release.get("public_distribution_authorized") is not True
+            or not isinstance(release.get("release_id"), str)
+            or re.fullmatch(r"f07-canonical-dev-[0-9a-f]{12}", release["release_id"], re.ASCII)
+            is None
+            or not re.fullmatch(
+                r"[0-9a-f]{64}", release.get("artifact_inventory_sha256", ""), re.ASCII
+            )
+            or release.get("inference_manifest_sha256") != F04_MANIFEST_SHA256
+            or release.get("model_sha256") != PHASE7_MODEL_SHA256
+            or release.get("forecast_origin") != SUPPORTED_ORIGIN.isoformat()
+            or release.get("development_cutoff") != "2015-07-03"
+            or release.get("protected_period_outcomes_included") is not False
+            or release.get("authorization_record") != "ADR-035"
+        ):
+            raise ValueError("The public release manifest is outside the approved scope.")
+        return release
 
     def _load(self) -> None:
         if self._loaded:
@@ -91,6 +146,7 @@ class LocalInferenceRuntime:
             if self._load_failure is not None:
                 raise LocalInferenceUnavailable(self._load_failure)
             try:
+                release = self._read_public_release_manifest()
                 manifest_path = self.bundle_dir / "manifest.json"
                 if (
                     not re.fullmatch(r"[a-z0-9_-]{1,64}", self.run_id, flags=re.ASCII)
@@ -175,6 +231,26 @@ class LocalInferenceRuntime:
                     range(1, MAX_STORE_ID + 1)
                 ):
                     raise ValueError("Static Store catalog does not match the supported roster.")
+                for field in _NULLABLE_STATIC_NUMERIC_FIELDS:
+                    original = stores[field]
+                    numeric = pd.to_numeric(original, errors="coerce")
+                    present = original.notna()
+                    if (
+                        numeric.loc[present].isna().any()
+                        or not np.isfinite(numeric.loc[present].to_numpy(dtype="float64")).all()
+                    ):
+                        raise ValueError(f"Static Store field {field} contains invalid numbers.")
+                promo2 = pd.to_numeric(stores["Promo2"], errors="coerce")
+                if promo2.isna().any() or not promo2.isin((0, 1)).all():
+                    raise ValueError("Static Store Promo2 values must be binary.")
+                for field in ("StoreType", "Assortment"):
+                    if (
+                        stores[field].isna().any()
+                        or not stores[field]
+                        .map(lambda value: isinstance(value, str) and bool(value))
+                        .all()
+                    ):
+                        raise ValueError(f"Static Store field {field} is invalid.")
             except Exception as error:
                 self._load_failure = (
                     "The pinned local June 19 inference bundle is unavailable or invalid."
@@ -182,6 +258,7 @@ class LocalInferenceRuntime:
                 raise LocalInferenceUnavailable(self._load_failure) from error
             self._manifest = manifest
             self._metadata = metadata
+            self._release = release
             self._model = model
             self._history = history
             self._store_context = stores.set_index("Store", drop=False)
@@ -206,7 +283,10 @@ class LocalInferenceRuntime:
             "forecast_origin": self._metadata["forecast_origin"],
             "supported_stores": MAX_STORE_ID,
             "maximum_horizon_days": 14,
-            "scope": "local_only",
+            "scope": (
+                "public_canonical_development" if self._release is not None else "local_only"
+            ),
+            "release_id": None if self._release is None else self._release["release_id"],
         }
 
     def sales_history(self, store_id: int, start_date: date, end_date: date) -> dict[str, Any]:
@@ -249,10 +329,12 @@ class LocalInferenceRuntime:
         selected = (
             self._store_context.loc[[store_id]] if store_id is not None else self._store_context
         )
+        metadata = selected.loc[:, ["Store", *_STATIC_FIELDS]]
+        records = metadata.astype(object).where(pd.notna(metadata), None).to_dict(orient="records")
         return {
             "state": "available",
             "store_count": len(selected),
-            "rows": selected.loc[:, ["Store", *_STATIC_FIELDS]].to_dict(orient="records"),
+            "rows": records,
             "interpretation": (
                 "static Store metadata from the documented local source snapshot; "
                 "historical publication availability was not empirically verified"

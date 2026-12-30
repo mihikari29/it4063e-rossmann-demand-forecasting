@@ -1,0 +1,58 @@
+\section{Business understanding and data foundation}
+\subsection{Problem definition and analytical scope}
+FMCG retailers balance service and carrying costs. Understocking can cause lost sales, while excess inventory consumes capital and storage. Forecasting supports the decision, but a model with smaller prediction errors need not minimize inventory cost. We address the course's eight-module workflow \cite{announcement}, from data understanding to descriptive, predictive and prescriptive analytics, deployment and monitoring.
+
+The Rossmann dataset \cite{rossmann} contains monetary daily \texttt{Sales}, store IDs, dates and contextual covariates, but no SKU identifiers, physical quantities, prices, measured inventory or stockouts. The approved target is therefore Store $\times$ Date monetary turnover, not uncensored physical product demand. At origin $o$ for store $s$, the output is
+\[
+\widehat{y}_{s,o+1},\ldots,\widehat{y}_{s,o+14}.
+\]
+H14 is a 14-calendar-day horizon, including closure days. Synthetic stock and orders share a retail-equivalent monetary basis $V$ and costs use simulated proxy unit $K$. They are not procurement cost or realized savings.
+
+\subsection{Objectives and performance indicators}
+\begin{itemize}
+\item Minimize paired open-day MAE while reporting RMSE, MAPE, WAPE and availability.
+\item Quantify daily forecast uncertainty and cumulative protection-prefix bounds separately.
+\item Compare two replenishment policies under identical scenario inputs using cost, value fill, positive-demand stockout rate and terminal exposure.
+\item Deliver reproducible analytics, a complete data dictionary, local applications and development monitoring evidence.
+\end{itemize}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=stealth,every node/.style={draw,align=center,minimum height=1.05cm,text width=2.65cm,font=\small}]
+\node (a) {Validation\\and EDA};\node[right=4mm of a] (b) {Point-in-time\\features};\node[right=4mm of b] (c) {Forecasts and\\uncertainty};\node[right=4mm of c] (d) {Inventory and\\monitoring};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);
+\end{tikzpicture}
+\caption{End-to-end analytics workflow.}
+\end{figure}
+\subsection{Data sources and dictionary}
+\begin{table}[H]\centering
+\caption{Rossmann source snapshot.}
+\begin{tabularx}{\linewidth}{lrrX}\toprule File & Rows & Stores & Scope\\\midrule
+train.csv &1,017,209&1,115&2013-01-01 to 2015-07-31; labels\\
+test.csv &41,088&856&2015-08-01 to 2015-09-17; covariates only\\
+store.csv &1,115&1,115&Static metadata\\
+sample\_submission.csv&41,088&--&Competition IDs\\\bottomrule
+\end{tabularx}
+\end{table}
+\source{Data Validation and Data Dictionary [3]}
+Raw source files remain immutable. Train and test join store metadata many-to-one on Store without row multiplication. Customers is historical only. Open determines observed eligibility and conditional operational routing, never a raw forecast predictor. Calendar, promotion and static metadata can enter forecasts under explicit origin-availability assumptions. The full dictionary, including type, unit, range and generation logic, is supplied as \texttt{source/docs/DATA\_DICTIONARY.md}.
+
+\subsection{Synthetic operational extension}
+A keyed SHA-256 generator with seed 4209 generates separate operating contexts, keeping artificial fields out of the forecasting model. Two independent H14 origins (June 5 and June 19), five paired replicates per synthetic family and a separate historical-reference scenario support matched comparisons. Initial stock uses mean $m$ of observed open-day Sales in the 56 calendar days through the origin, requiring at least 28 valid open rows. No gap fill or full-history fallback is used.
+\begin{table}[H]\centering\small
+\caption{Selected synthetic variables (complete dictionary in source).}
+\begin{tabularx}{\linewidth}{p{4.5cm}p{2.8cm}X}\toprule Input & Type/range & Generation and interpretation\\\midrule
+SupplierLeadTime $L$ & integer, 2--7 days & Store-keyed draw; $L$ intervening days before receipt\\
+ReviewPeriod $R$; ProtectionPeriod $P$ & integer, 1; 3--8 days & Daily review; $P=L+1$\\
+InventoryCoverageDays & integer, 1--11 & Base $L+1+B$, $B$ uniform discrete 0--3; stress 1\\
+InitialStockOnHandValue & float, $\geq0$ V & Anchor $m$ times coverage\\
+ProcurementCostRatio $c$ & float, [.55,.85) & Synthetic cost per retail-equivalent unit\\
+AnnualHoldingRate $a$ & float, [.10,.30) & Daily holding rate $h=ca/365$\\
+GoodwillPenaltyRate $g$ & float, [.10,.75) & Shortfall penalty $b=(1-c)+g$\\
+ServiceLevelTarget $p$ & .90, .95, .98 & Nominal cumulative buffer level\\
+AverageUnitValue & 5, 10, 20, 50 & Display conversion; no SKU meaning\\
+DiscountDepth & proportion & Zero without promo; [.05,.30) base; .40 stress\\\bottomrule
+\end{tabularx}
+\end{table}
+\source{Data Dictionary and Phase 9 scenario specification [3]}
+Eight synthetic families cover base, promo peak, demand slump, trend ramp, long lead/low stock, calendar closure, coupled peak/delay and zero turnover. They share base draws across paired policies and combine planned schedules, weekly factors, trend, promotion response, common shock and individual noise. The accepted generator produced 82 catalog rows, 2,230 origin anchors, 91,430 store-parameter rows and 1,280,020 daily-context rows. These assumptions are illustrative. No causal price elasticity or actual supplier reliability is inferred.
+
+The versioned F02 Store-context sidecar supplies the course's weather-sensitivity and perishability context without changing the Phase 9 draws or 29 forecast predictors. It covers all 1,115 Stores: 346 (31.0\%) are marked weather-sensitive, 294 (26.4\%) carry a synthetic perishable-assortment flag, and those 294 receive an illustrative shelf life of 3--14 days. The other 821 shelf-life values are structurally null. The two flags are independent generated assumptions; the cross-tab does not imply a causal or real Store relationship.\begin{figure}[H]\centering\includegraphics[width=.78\linewidth]{Figures/synthetic_context.png}\caption{F02 synthetic Store-context distributions and cross-tab.}\end{figure}

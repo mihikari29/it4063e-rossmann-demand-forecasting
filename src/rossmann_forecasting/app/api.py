@@ -35,6 +35,7 @@ from rossmann_forecasting.app.inference import (
     LocalInferenceRuntime,
     LocalInferenceUnavailable,
 )
+from rossmann_forecasting.app.inventory import LocalInventoryRecalculator, LocalInventoryUnavailable
 from rossmann_forecasting.app.services import ApplicationServices, json_safe
 
 _MAX_STORE_ID = 1115
@@ -90,6 +91,23 @@ class OnDemandForecastRequest(BaseModel):
         }
 
 
+class InventoryRecalculationRequest(BaseModel):
+    """Validated controls for one synthetic Phase 9 operating case."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    case_id: Annotated[str, Field(min_length=1, max_length=128)]
+    store_id: Annotated[StrictInt, Field(ge=1, le=_MAX_STORE_ID)]
+    policy_id: Literal["historical_mean_standing_target", "lightgbm_buffer_standing_target"] = (
+        "lightgbm_buffer_standing_target"
+    )
+    supplier_lead_time: Annotated[StrictInt, Field(ge=2, le=7)] = 4
+    initial_stock_coverage_days: float = Field(ge=1, le=11, allow_inf_nan=False, default=5)
+    annual_holding_rate: float = Field(ge=0.10, lt=0.30, allow_inf_nan=False, default=0.20)
+    goodwill_penalty_rate: float = Field(ge=0.10, lt=0.75, allow_inf_nan=False, default=0.25)
+    buffer_probability: Literal[0.90, 0.95, 0.98] | None = 0.95
+
+
 StoreId = Annotated[int, Query(ge=1, le=_MAX_STORE_ID)]
 
 
@@ -98,6 +116,7 @@ def create_app(
     *,
     inference_runtime: LocalInferenceRuntime | None = None,
     evidence_runtime: LocalEvidenceRuntime | None = None,
+    inventory_recalculator: LocalInventoryRecalculator | None = None,
 ) -> FastAPI:
     """Create the local analytical API, optionally using fixture-backed providers."""
     application = FastAPI(
@@ -111,6 +130,9 @@ def create_app(
     application_services = ApplicationServices() if services is None else services
     inference = LocalInferenceRuntime() if inference_runtime is None else inference_runtime
     evidence = LocalEvidenceRuntime() if evidence_runtime is None else evidence_runtime
+    inventory_runtime = (
+        LocalInventoryRecalculator() if inventory_recalculator is None else inventory_recalculator
+    )
 
     allowed_origins = tuple(
         origin.strip()
@@ -283,7 +305,26 @@ def create_app(
     @application.get("/api/v1/monitoring/replay")
     def monitoring_replay(request: Request) -> JSONResponse:
         _reject_unexpected_query(request, set(), ArtifactSelector.PHASE7_MODEL_COMPARISON)
-        return _dto_response(evidence.monitoring_replay())
+        result = evidence.monitoring_replay()
+        try:
+            result["uncertainty_coverage"] = application_services.daily_interval_coverage()
+        except ArtifactReadError:
+            result["uncertainty_coverage"] = (
+                {
+                    "state": "unavailable",
+                    "reason": "the pinned development interval artifact is unavailable",
+                },
+            )
+        try:
+            result["synthetic_business_kpis"] = evidence.cross_model_inventory(
+                family="synthetic_base"
+            )
+        except LocalEvidenceUnavailable:
+            result["synthetic_business_kpis"] = {
+                "state": "unavailable",
+                "reason": "the pinned synthetic business diagnostic is unavailable",
+            }
+        return _dto_response(result)
 
     @application.post("/api/v1/on-demand/forecast")
     def on_demand_forecast(payload: OnDemandForecastRequest) -> JSONResponse:
@@ -436,6 +477,33 @@ def create_app(
             raise InvalidArtifactRequestError(ArtifactSelector.PHASE10_COMPARISON)
         query = InventoryComparisonQuery(case_id, store_id)
         return _dto_response(application_services.inventory_comparison(query))
+
+    @application.post("/api/v1/inventory/recalculate")
+    def recalculate_inventory(payload: InventoryRecalculationRequest) -> JSONResponse:
+        try:
+            result = inventory_runtime.recalculate(
+                case_id=payload.case_id,
+                store_id=payload.store_id,
+                policy_id=payload.policy_id,
+                supplier_lead_time=payload.supplier_lead_time,
+                initial_stock_coverage_days=payload.initial_stock_coverage_days,
+                annual_holding_rate=payload.annual_holding_rate,
+                goodwill_penalty_rate=payload.goodwill_penalty_rate,
+                buffer_probability=payload.buffer_probability,
+            )
+        except LocalInventoryUnavailable:
+            return _error_response(
+                503,
+                "inventory_unavailable",
+                "Pinned synthetic inventory inputs are unavailable or invalid.",
+            )
+        except ValueError:
+            return _error_response(
+                422,
+                ArtifactErrorCode.INVALID_REQUEST.value,
+                "The requested synthetic inventory assumptions are unsupported.",
+            )
+        return _dto_response(result)
 
     @application.get("/api/v1/history")
     def history(

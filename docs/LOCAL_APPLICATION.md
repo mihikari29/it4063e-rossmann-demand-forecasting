@@ -1,8 +1,12 @@
 # Local API and Dashboard
 
-Use the canonical read-only applications for development, analysis and live demonstration on the
-local computer. They present precomputed development evidence through shared Python services.
-Public hosting is a separately gated [future release](../plans/active/public-course-demo.md).
+Use the canonical local applications for development, analysis and live demonstration. The
+Streamlit dashboard presents read-only evidence; the separate React Observatory also supports
+bounded June 19 recursive inference and synthetic inventory recalculation. A public candidate is
+prepared for two dedicated Vercel projects, but no Rossmann deployment is hosted yet. See
+[ADR-035](DECISIONS.md#adr-035--owner-authorized-canonical-development-release) for the exact
+distribution allowlist and [the release plan](../plans/active/public-course-demo.md) for remaining
+independent review and hosted-acceptance gates.
 
 ## Install and start
 
@@ -32,7 +36,8 @@ credentials or protected outcomes are exposed.
 
 The separate React Observatory is also available locally. It has seven screens and calls the
 FastAPI service. Its Forecast Lab uses actual request-time inference. The Inventory Simulator
-retrieves accepted saved synthetic results; custom parameter re-simulation is not exposed.
+recalculates bounded assumptions against supported Phase 9 synthetic paths with the existing
+Phase 10 engine. Its outputs are turnover-equivalent values and cost proxies.
 
 | GET route | Required query fields | Optional bounded filters |
 |---|---|---|
@@ -43,6 +48,7 @@ retrieves accepted saved synthetic results; custom parameter re-simulation is no
 | `/api/v1/uncertainty` | `store_id`, `forecast_origin`, `fit_id` | None |
 | `/api/v1/model-comparison` | None | `candidate_id`, `population`, `scope`, `validation_window`, `horizon`, `store_id`, `metric`, `limit` |
 | `/api/v1/inventory` | `case_id` | `store_id` |
+| `/api/v1/inventory/recalculate` | JSON body with supported `case_id`, `store_id`, `policy_id`, lead time, stock coverage, cost rates and optional buffer probability | None |
 
 The Observatory uses these additional routes:
 
@@ -59,6 +65,12 @@ The Observatory uses these additional routes:
 | `/api/v1/monitoring/replay` | GET | Read the frozen development replay |
 | `/api/v1/on-demand/forecast` | POST | Run bounded recursive inference |
 | `/api/v1/on-demand/forecast/stream` | POST | Stream real backend events and result as NDJSON |
+
+The inventory recalculation route limits supplier lead time to 2–7 calendar days, initial stock
+coverage to 1–11 open-day equivalents, annual holding rate to `[0.10, 0.30)`, and shortfall penalty
+rate to `[0.10, 0.75)`. A saved Phase 8 residual quantile is explicitly an uncalibrated diagnostic
+when transported to a synthetic demand path; zero-buffer point mode is available. Each parameter
+change clears the previous result until a new recalculation completes.
 
 Use `dimension=horizon&scope=pooled` for horizon groups H1–H14, with the optional `horizon`
 filter for one horizon. Use `dimension=all&scope=origin` for the three forecast-origin summaries.
@@ -83,8 +95,10 @@ The on-demand request supports Store IDs 1–1,115, origin 2015-06-19, and H1–
 StateHoliday, SchoolHoliday and Open routing are supplied as arrays aligned to the requested
 horizon. Raw monetary Sales is forecast before Open routing. Requests never train a model or read
 future actuals. Custom planning assumptions have no frozen Phase 8 uncertainty calibration or
-Phase 10 inventory buffer; both are returned as unavailable. Local bundle files are not approved
-for public redistribution.
+Phase 10 inventory buffer; both are returned as unavailable. ADR-035 authorizes public release of
+the explicitly enumerated canonical development bundle and analytical outputs. The authorization
+does not imply that this local application is already hosted or that the public candidate passed
+independent review.
 
 Dates use ISO YYYY-MM-DD; use catalog-supported saved origins/Fits/cases. History ends July 3,
 2015. The adapters return stable sanitized JSON errors: invalid requests 422, unavailable or
@@ -112,9 +126,11 @@ Overview. Missing views remain visibly unavailable and errors stay sanitized. In
 failures require reconciliation, without fallback or repair. Fixture tests work without canonical
 artifacts and do not establish that this local evidence closure is installed.
 
-Canonical local acceptance included desktop/mobile automated interaction, same-host two-session
+Earlier Streamlit acceptance included desktop/mobile automated interaction, same-host two-session
 state-isolation and security/performance checks, independent review and user-attested human visual
-review of all five screens. The same-host contexts were not independent remote viewers.
+review of all five screens. The same-host contexts were not independent remote viewers. The new
+React Observatory has separate API and fixture checks; this task did not obtain fresh human visual
+acceptance or external hosted acceptance for its seven screens.
 No LAN/cloud exposure was tested or required; automated UI evidence does not replace human review.
 
 ## Controlled synthetic application

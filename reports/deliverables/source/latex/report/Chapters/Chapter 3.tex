@@ -1,0 +1,71 @@
+\section{Predictive analytics and forecast evaluation}
+\subsection{Model ladder and chronological design}
+Seasonal Naive provides an interpretable weekly comparator, using the exact same weekday seven days before its target, recursively consulting prior raw predictions beyond origin. Additive Holt-Winters fits store-specific level, additive trend and period-7 seasonality on contiguous origin-censored history. Global recursive LightGBM pools cross-store examples and learns nonlinear associations among calendar, supplied context, store metadata and dynamic predictors \cite{hyndman,lgb}.
+
+The accepted LightGBM CPU GBDT recipe uses regression L1 loss, learning rate .05, 15 leaves, maximum depth 4, min data in leaf 200 and 180 boosting rounds. Trial A was chosen in inner development tuning (109 checkpoints, selected inner MAE 1,305.17 with 100\% availability). This fixes a recipe, not a fitted July model.
+\begin{table}[H]\centering
+\caption{Nonoverlapping chronological H14 development windows (2015).}
+\begin{tabular}{llllr}\toprule Window&Origin&Targets&Requested&Open common\\\midrule
+1&May 22&May 23--Jun 5&15,610&11,678\\
+2&Jun 5&Jun 6--19&15,610&13,438\\
+3&Jun 19&Jun 20--Jul 3&15,610&13,437\\\midrule
+Total&&&46,830&38,553\\\bottomrule
+\end{tabular}
+\end{table}
+No random shuffling occurs. All three candidates achieve 100\% prediction availability on the common eligible development population. This is prediction coverage, not production uptime. Evaluation compares matching observed source Open=1 labels, without averaging window metrics.
+\subsection{Metric definitions and selection}
+For $n$ paired eligible rows with actual $y_i$ and prediction $\hat y_i$:
+\begin{align*}
+\mathrm{MAE}&=\frac1n\sum_i|y_i-\hat y_i|,\quad
+\mathrm{RMSE}=\sqrt{\frac1n\sum_i(y_i-\hat y_i)^2},\\
+\mathrm{MAPE}&=\frac{100}{n_+}\sum_{i:y_i>0}\frac{|y_i-\hat y_i|}{y_i},\quad
+\mathrm{WAPE}=100\frac{\sum_i|y_i-\hat y_i|}{\sum_i|y_i|}.
+\end{align*}
+MAPE omits zero actuals; all 38,553 common development labels happen to be positive. Bias is actual minus forecast; positive means underprediction. MAE and RMSE retain monetary Sales units.
+\begin{table}[H]\centering
+\caption{Pooled development metrics on 38,553 common rows.}
+\begin{tabular}{lrrrr}\toprule Model&MAE&RMSE&MAPE&WAPE\\\midrule
+Seasonal Naive&1,681.27&2,416.97&26.27\%&23.27\%\\
+Holt-Winters&1,281.74&1,708.31&18.37\%&17.74\%\\
+\textbf{LightGBM}&\textbf{871.06}&\textbf{1,350.91}&\textbf{11.35\%}&\textbf{12.06\%}\\\bottomrule
+\end{tabular}
+\end{table}
+\fig{.87}{mae}{Pooled MAE on the same development observations (lower is better).}
+Relative to Seasonal Naive, LightGBM reduces pooled MAE by 48.19\%, and relative to Holt-Winters by 32.04\%. The accepted selection heuristic requires availability and stability across windows/horizon blocks. Holt-Winters exceeds the H8--14 regression cap (+13.75\% MAE relative to baseline), while LightGBM wins all three windows and passes both blocks. These rules followed initial candidate results; they are not preregistered statistical tests.
+\begin{table}[H]\centering
+\caption{MAE by window and horizon block.}
+\begin{tabular}{lrrr}\toprule Scope&Seasonal Naive&Holt-Winters&LightGBM\\\midrule
+Window 1&1,101.59&1,195.57&1,051.43\\
+Window 2&2,269.77&1,136.83&790.99\\
+Window 3&1,596.52&1,501.57&794.37\\
+H1--7&2,136.36&1,155.66&643.06\\
+H8--14&1,235.42&1,405.27&1,094.44\\\bottomrule
+\end{tabular}
+\end{table}
+\source{Progress and bounded WP1-C scenario evidence [3]}
+
+\subsection{Scenario and error diagnostics}
+\fig{.97}{horizon}{Selected horizons where LightGBM trails Seasonal Naive; sample support shown.}
+All 3,345 Store-date keys have an available raw forecast at each horizon. H2 and H9 are Sundays; most Stores were closed, leaving 97 and 96 common observed Open=1 metric rows at 33 and 32 Stores. Their small populations reflect source opening status, not missing raw forecasts. H10 has 3,344 common rows at 1,115 Stores. Because all origins are Fridays, horizon and weekday are confounded. The result cannot identify a causal error mechanism or justify an untested fallback. Among 1,115 Stores, strict minimum MAE belongs to LightGBM at 1,083, Holt-Winters at 31 and Seasonal Naive at one. This describes cached outputs, not a routing rule.
+
+The owner-authorized F03-B exact-key comparison covers Promo, StoreType, Assortment, StateHoliday and SchoolHoliday membership. On pooled common Open=1 rows, LightGBM is lower than both comparators in most groups, but not all. SchoolHoliday=1 has 3,857 rows and LightGBM MAE 1,093.83, 1.31\% above Seasonal Naive (1,079.64); StateHoliday=a has only 120 rows. StateHoliday=b/c have no observed development membership and are unavailable. Promo and metadata labels are retrospective groupings, not proof that values were known at forecast origin; the comparisons are descriptive and do not change the frozen model selection. Legacy candidate lineage limitations remain and one historical LightGBM manifest records a modified worktree; independent WP1 review remains pending.
+
+\subsection{Daily and cumulative uncertainty}
+The empirical interval uses horizon-specific earlier residuals $e_h=y_h-\hat y_h$. Fit A calibrates before assessing window 2, Fit B before window 3. A nominal daily 95\% interval adds residual quantiles to the point forecast with nonnegative bounds. Inventory uses distinct cumulative-prefix residual quantiles:
+\[
+D_k=\sum_{h=1}^k\hat y_h^{\rm op},\qquad U_k=\max(0,D_k+q_{p,k}).
+\]
+Do not sum marginal daily bounds: errors may be correlated.
+\begin{table}[H]\centering
+\caption{Nominal 95\% raw-primary daily interval assessment.}
+\begin{tabular}{lrrrr}\toprule Fit&Eligible&Usable&Coverage&Mean width\\\midrule
+A&13,438&12,258&84.39\%&4,128.75\\
+B&13,437&13,437&91.26\%&4,116.49\\\bottomrule
+\end{tabular}
+\end{table}
+Fit A has insufficient calibration at H2, H3 and H9. Fit B has 100\% availability but empirical coverage 3.74 percentage points below nominal 95\%. Including deterministic closed-day [0,0] routes raises pooled Fit B coverage to 92.48\%, not raw-model reliability. Historical saved routed values reflect the source Open route in the retrospective record; they are not evidence that future closures are known at origin. Raw forecasts are preserved before operational routing.
+\fig{.97}{prefix}{Nominal 95\% cumulative upper-bound coverage (1,115 assessment prefixes per fit and length).}
+Fit B coverage ranges 96.77--99.55\% across $k=3,\ldots,8$. Repeated prefixes/stores are dependent. The nominal bound level is not a guaranteed service level, and transport to artificial stress scenarios remains unvalidated.
+
+\subsection{Protected final evaluation}
+The intended protocol issues the July 4--17 block at July 3, persists all prediction rows before outcome reveal, and schedules a fresh fit on July 17 using released history only to issue July 18--31. The accepted recipe and uncertainty reference remain fixed. At the pinned snapshot, synthetic issuance, adapters and publication fixtures are integrated, but release journaling/recovery and subsequent real-input gates remain incomplete. No authorized and verified July outcome evaluation exists. Legacy July errors, uplift and coverage are excluded. Two intended H14 blocks do not establish a 28-step forecasting capability.

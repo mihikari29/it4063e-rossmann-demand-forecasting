@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import threading
 from dataclasses import dataclass, fields, is_dataclass
 from datetime import date
 from enum import StrEnum
@@ -269,6 +270,67 @@ class ApplicationServices:
 
     def __init__(self, reader: _ArtifactReader | None = None) -> None:
         self._reader = _DEFAULT_READER if reader is None else reader
+        self._interval_coverage_cache: tuple[dict[str, Any], ...] | None = None
+        self._interval_coverage_lock = threading.Lock()
+
+    def daily_interval_coverage(self) -> tuple[dict[str, Any], ...]:
+        """Measure raw Fit A/B 95% interval coverage on the frozen development rows."""
+        if self._interval_coverage_cache is not None:
+            return self._interval_coverage_cache
+        with self._interval_coverage_lock:
+            if self._interval_coverage_cache is not None:
+                return self._interval_coverage_cache
+            frame = self._reader.read(ArtifactSelector.PHASE8_DAILY_INTERVALS).frame
+            dates = pd.to_datetime(frame["Date"], errors="raise").dt.date
+            if any(value > date(2015, 7, 3) for value in dates):
+                raise ArtifactSchemaError(ArtifactSelector.PHASE8_DAILY_INTERVALS)
+            raw = frame.loc[
+                frame["interval_kind"].eq("raw")
+                & frame["available"].eq(True)
+                & frame["assessment_source_open"].eq(1)
+                & frame["actual_sales"].notna()
+            ].copy()
+            results: list[dict[str, Any]] = []
+            for fit_id, origin in sorted(PHASE8_FIT_ORIGINS.items()):
+                selected = raw.loc[raw["fit_id"].eq(fit_id)]
+                if selected.empty:
+                    results.append(
+                        {
+                            "state": "unavailable",
+                            "fit_id": fit_id,
+                            "forecast_origin": origin.isoformat(),
+                            "interval_kind": "raw",
+                            "covered_rows": 0,
+                            "eligible_rows": 0,
+                            "coverage": None,
+                            "reason": "no_open_observed_raw_interval_rows",
+                        }
+                    )
+                    continue
+                hits = selected["actual_sales"].between(
+                    selected["lower"], selected["upper"], inclusive="both"
+                )
+                covered = int(hits.sum())
+                eligible = int(len(selected))
+                results.append(
+                    {
+                        "state": "available",
+                        "fit_id": fit_id,
+                        "forecast_origin": origin.isoformat(),
+                        "interval_kind": "raw",
+                        "nominal_interval_level": 0.95,
+                        "covered_rows": covered,
+                        "eligible_rows": eligible,
+                        "coverage": covered / eligible,
+                        "reason": None,
+                        "interpretation": (
+                            "Empirical development coverage on observed source Open=1 rows; "
+                            "not a service guarantee."
+                        ),
+                    }
+                )
+            self._interval_coverage_cache = tuple(results)
+            return self._interval_coverage_cache
 
     def catalog(self) -> ApplicationCatalog:
         scenario_table: ArtifactTable | None = None

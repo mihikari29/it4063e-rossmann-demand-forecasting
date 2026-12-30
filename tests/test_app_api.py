@@ -30,7 +30,14 @@ from rossmann_forecasting.app.contracts import (
     InvalidArtifactRequestError,
     UnavailableReason,
 )
-from rossmann_forecasting.app.services import ApplicationServices
+from rossmann_forecasting.app.inference import (
+    _STATIC_FIELDS,
+    F04_MANIFEST_SHA256,
+    PHASE7_MODEL_SHA256,
+    SUPPORTED_ORIGIN,
+    LocalInferenceRuntime,
+)
+from rossmann_forecasting.app.services import ApplicationServices, json_safe
 from rossmann_forecasting.inventory.simulation import (
     POLICY_SUMMARY_SCHEMA,
 )
@@ -56,6 +63,119 @@ def _error_payload(response, status_code: int, code: str) -> dict[str, object]:
     assert payload["error"]["code"] == code
     assert isinstance(payload["error"]["message"], str)
     return payload
+
+
+def test_store_catalog_preserves_nullable_metadata_as_json_null() -> None:
+    values = {
+        "Store": 1,
+        "StoreType": "a",
+        "Assortment": "a",
+        "CompetitionDistance": float("nan"),
+        "CompetitionOpenSinceMonth": 9,
+        "CompetitionOpenSinceYear": 2008,
+        "Promo2": 0,
+        "Promo2SinceWeek": None,
+        "Promo2SinceYear": None,
+        "PromoInterval": None,
+    }
+    assert set(values) == {"Store", *_STATIC_FIELDS}
+    runtime = LocalInferenceRuntime(root=".")
+    runtime._loaded = True
+    runtime._store_context = pd.DataFrame([values]).set_index("Store", drop=False)
+
+    result = json_safe(runtime.store_catalog(1))
+
+    assert result["rows"][0]["CompetitionDistance"] is None
+    assert result["rows"][0]["PromoInterval"] is None
+    with pytest.raises(ValueError, match="non-finite"):
+        json_safe({"invalid_numeric": float("inf")})
+
+
+def test_public_inference_release_manifest_requires_pinned_development_scope(
+    tmp_path, monkeypatch
+) -> None:
+    manifest_path = tmp_path / "release.json"
+    manifest = {
+        "schema_version": "rossmann-canonical-development-release-v1",
+        "release_profile": "canonical_development_through_2015-07-03",
+        "release_id": "f07-canonical-dev-0123456789ab",
+        "public_distribution_authorized": True,
+        "artifact_inventory_sha256": "a" * 64,
+        "inference_manifest_sha256": F04_MANIFEST_SHA256,
+        "model_sha256": PHASE7_MODEL_SHA256,
+        "forecast_origin": SUPPORTED_ORIGIN.isoformat(),
+        "development_cutoff": "2015-07-03",
+        "protected_period_outcomes_included": False,
+        "authorization_record": "ADR-035",
+    }
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    expected_sha256 = "b" * 64
+    monkeypatch.setattr("rossmann_forecasting.app.inference._sha256", lambda _: expected_sha256)
+    runtime = LocalInferenceRuntime(
+        root=tmp_path,
+        release_manifest_path=manifest_path,
+        expected_release_manifest_sha256=expected_sha256,
+    )
+
+    assert runtime._read_public_release_manifest() == manifest
+
+    manifest["protected_period_outcomes_included"] = True
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="outside the approved scope"):
+        runtime._read_public_release_manifest()
+
+
+def test_inventory_recalculation_route_forwards_validated_controls() -> None:
+    class RecordingInventory:
+        values: dict[str, object] | None = None
+
+        def recalculate(self, **values: object) -> dict[str, object]:
+            self.values = values
+            return {"state": "available", "policy_id": values["policy_id"]}
+
+    runtime = RecordingInventory()
+    client = TestClient(create_app(inventory_recalculator=runtime))
+    response = client.post(
+        "/api/v1/inventory/recalculate",
+        json={
+            "case_id": "calendar_closure-20150605-r00--reference",
+            "store_id": 1,
+            "policy_id": "lightgbm_buffer_standing_target",
+            "supplier_lead_time": 4,
+            "initial_stock_coverage_days": 5,
+            "annual_holding_rate": 0.20,
+            "goodwill_penalty_rate": 0.25,
+            "buffer_probability": 0.95,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["state"] == "available"
+    assert runtime.values == {
+        "case_id": "calendar_closure-20150605-r00--reference",
+        "store_id": 1,
+        "policy_id": "lightgbm_buffer_standing_target",
+        "supplier_lead_time": 4,
+        "initial_stock_coverage_days": 5.0,
+        "annual_holding_rate": 0.2,
+        "goodwill_penalty_rate": 0.25,
+        "buffer_probability": 0.95,
+    }
+
+    invalid = client.post(
+        "/api/v1/inventory/recalculate",
+        json={
+            "case_id": "calendar_closure-20150605-r00--reference",
+            "store_id": 1,
+            "policy_id": "lightgbm_buffer_standing_target",
+            "supplier_lead_time": 1,
+            "initial_stock_coverage_days": 5,
+            "annual_holding_rate": 0.20,
+            "goodwill_penalty_rate": 0.25,
+            "buffer_probability": None,
+        },
+    )
+    assert invalid.status_code == 422
 
 
 def test_health_is_fixed_and_does_not_call_services(fixture_store: FixtureStore) -> None:

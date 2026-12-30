@@ -1,0 +1,53 @@
+\section{Descriptive analytics and feature engineering}
+\subsection{Validation and cleaning decisions}
+Historical source validation reports zero errors, four warnings and twelve informational findings. Raw hashes remained unchanged. The main cleaning decision is to preserve observed source facts and explicitly represent missingness. Without inventory observations, the project cannot infer a stockout from a zero sale.
+\begin{table}[H]\centering\small
+\caption{Quality issues and treatment.}
+\begin{tabularx}{\linewidth}{p{3.5cm}X X}\toprule Issue & Evidence & Disposition\\\midrule
+Date gap &180 stores omit 184 days (Jul--Dec 2014); 33,120 absent store-days& Preserve sparse calendar; absent is not zero.\\
+Open with zero Sales&54 rows at 41 stores& Retain; zero denominators excluded from MAPE, not open-day MAE.\\
+Missing future Open&11 test rows, Store 622& Preserve null; resolution candidate audit-only.\\
+Metadata nulls&544 structural Promo2-detail nulls; 354 competition-opening pairs and 3 distances missing& Preserve nulls; no unsupported imputation.\\
+Extreme positive Sale&41,551, Store 909, June 22, 2015& Retain valid review candidate.\\\bottomrule
+\end{tabularx}
+\end{table}
+\source{Data Validation and EDA Findings [3]}
+Train has 172,817 closed observations and 844,392 observed open rows. Mean comparisons must account for closure and heterogeneous coverage. Open-day median Sales is 6,369 and the 90th percentile is 10,771; the full-source 99th percentile is 17,160. Join operations preserve all source rows and unique Store--Date keys.
+
+\subsection{Exploratory analysis}
+\fig{.85}{promo}{Observed open-day median Sales by promotion status.}
+The promoted median is about 40.1\% higher than the non-promoted median. This is a descriptive association; store composition, holidays, product mix and timing may confound it. It is not an identified causal promotional effect.
+\begin{table}[H]\centering
+\caption{Descriptive StoreType groups (open store-days).}
+\begin{tabular}{lrr}\toprule Code&Distinct stores&Median Sales\\\midrule a&602&6,285\\b&17&9,130\\c&148&6,407\\d&348&6,395\\\bottomrule
+\end{tabular}
+\end{table}
+\source{EDA Findings, full-source descriptive evidence [3]}
+StoreType codes have no invented semantic labels. Group b contains only 17 stores, so its high median cannot support universal conclusions. Open-day weekday code 7 has 3,593 rows across 33 stores. Descriptive ACF uses positional lag pairs on each of the three 112-day STL segments; it retains trend and weekly structure. Lag-1 and lag-7 correlations are Store 1: $-0.183$ and $0.471$; Store 2: $0.235$ and $0.416$; Store 3: $0.112$ and $0.394$. These values are not causal effects or model-selection evidence.\begin{figure}[H]\centering\includegraphics[width=.78\linewidth]{Figures/acf.png}\caption{Corrected observed-Sales ACF for Stores 1--3; positional lag alignment and decimal correlation scale.}\end{figure} Segments span 546--942 consecutive observed days; absent dates are never interpolated.
+
+\subsection{Weekly STL decomposition}
+STL decomposes turnover into an estimated trend, seasonal component and remainder \cite{stl}:
+\[
+y_t=T_t+S_t+R_t.
+\]
+The supplementary diagnostic uses robust LOESS with period 7, at least 56 uninterrupted finite observations, and at most the most recent 112 eligible days ending by the development cutoff. The fixed roster consists of the first three eligible Store IDs. Observed zeros stay zero; missing or nonfinite values interrupt a segment. The generated component tables, eligibility records and four-panel figures are retained with a manifest; each decomposition reconstructs observed Sales within the accepted tolerance. STL is retrospective and descriptive, not a forecast feature.\begin{figure}[H]\centering\includegraphics[width=.9\linewidth]{Figures/store_1_stl.png}\caption{Robust weekly STL decomposition for Store 1 through the July 3 development cutoff.}\end{figure}
+
+\subsection{Fixed feature contract}
+The \texttt{phase-3-v1} schema emits 29 ordered predictors with shared dtypes for fitting and inference.
+\begin{table}[H]\centering\small
+\caption{Predictor families.}
+\begin{tabularx}{\linewidth}{lrX}\toprule Group&Count&Fields/rules\\\midrule
+Store identity&1&Store ID (categorical)\\
+Calendar&8&day of week, week, month, quarter, year, weekend, month start/end\\
+Holiday/promotion&5&state holiday, school holiday, promo, promo2, active promo2\\
+Store/competition&5&store type, assortment, distance, opening status, age in months\\
+Exact lags&4&Sales at 1, 7, 14, 28 calendar days before target\\
+Rolling statistics&6&mean and sample std over 7, 14, 28 complete prior days\\\bottomrule
+\end{tabularx}
+\end{table}
+For date $d$, exact lag $\ell_k(d)=y_{d-k}$ uses that calendar date, and rolling mean $\overline{y}_n(d)=\sum_{i=1}^n y_{d-i}/n$ exists only if every prior day is present. Missing windows remain null; LightGBM handles supported native missing values. Tree-based models need no global numerical scaling. Date is a key, Customers is descriptive only and actual future Open is never a raw predictor.
+
+\subsection{Information boundaries and recursion}
+Actual history stops at origin $o$. First-step features use censored actuals and origin-known covariates. For subsequent days, each raw prediction is appended to state and dynamic features rebuilt from that state, not precomputed future actual lags. Raw predictions are nonnegative, with separate closure routing applied only afterward. Unknown Open remains unknown. Static snapshot availability and planned holidays/promotion/opening are explicit assumptions.
+
+Phase 1/2 full-source descriptive exposure through July 31 preceded the protected-period firewall. Those descriptive facts are retained, but cannot be used to define model-selection strata or calibrate policies. From Phase 3, development data and feature/model-selection labels stop at July 3, while each fit/history stops at its origin. No July outcome was read for this report.

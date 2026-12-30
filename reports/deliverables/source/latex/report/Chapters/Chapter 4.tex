@@ -1,0 +1,85 @@
+\section{Prescriptive analytics, delivery and monitoring}
+\subsection{Inventory decision formulation}
+Two standing targets are frozen at the episode origin before consumption, using matched demand, starting inventory and operating inputs. For planned open indicator $z_h$, protection period $P=L+1$, historical anchor $m$ and cumulative forecast $D_P$:
+\[
+S_{\rm base}=m\sum_{h=1}^Pz_h,\qquad S_{\rm fcst}=\max(D_P,U_P).
+\]
+The forecast buffer uses the frozen empirical one-sided residual quantile with reference $p=.95$ and separate .90/.98 sensitivities. The target is reused throughout the episode without rolling suffix prediction, recalibration or refitting. At each review, inventory position $IP_t=I_t+O_t$ is ending stock plus outstanding on-order value. The order is $Q_t=\max(0,S-IP_t)$. Unmet value is treated as lost sales (no backorders). Origin orders and days 1--13 reviews are modeled; final-day review is suppressed. EOD-$t$ orders arrive before demand at day $t+L+1$.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=stealth,every node/.style={draw,align=center,text width=2.6cm,minimum height=.85cm,font=\small}]
+\node (a) {Receive due\\orders};\node[right=4mm of a] (b) {Reveal demand\\and fulfil};\node[right=4mm of b] (c) {Charge holding\\and shortfall};\node[right=4mm of c] (d) {Compute IP;\\place order};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);
+\end{tikzpicture}
+\caption{Daily simulation event order (review suppressed on day 14).}
+\end{figure}
+The objective charges all 14 calendar days:
+\[
+ C=\sum_{t=1}^{14}(hI_t+bM_t),\quad h=ca/365,\quad b=(1-c)+g,
+\]
+where $M_t$ is unmet value. Terminal stock/pipeline exposures are excluded from the primary objective. Value fill uses fulfilled/requested value, stockout rate uses positive-demand days, and completed receipt-cycle service uses completed positive-demand cycles. Zero denominators remain unavailable. Censored final cycles remain explicit.
+
+\subsection{Paired simulation results}
+The experiment contains 383,560 policy-target tracks, 5,753,400 ledger rows, 172 scenario/sensitivity cases and 1,720 comparisons. All tracks are complete. The two independent H14 episodes are not continuous rolling 28-day control.
+\fig{.96}{cost}{Paired holding-plus-shortfall cost comparison (million simulated cost-proxy units).}
+\begin{table}[H]\centering
+\caption{Reference costs and increments (million simulated cost-proxy units, rounded).}
+\begin{tabular}{lrrr}\toprule Case&Historical mean&Forecast+buffer&Difference\\\midrule
+Synthetic base&90.79&113.93&+23.14\\
+Conditional historical replay&15.10&19.38&+4.28\\\bottomrule
+\end{tabular}
+\end{table}
+\source{Progress and WP3-A reconciliation [3]}
+The forecast policy is more expensive in both references. Corrected WP3-A evidence shows cost increases are dominated by \emph{higher shortfall penalties}, with slightly lower holding cost and lower value fill rates. This contradicts the earlier report's explanation that conservative buffers increased carrying cost and improved fill. Standing targets may become stale when consumption differs from forecast or stress paths. This is a conditional limitation, not a measured causal explanation of actual Rossmann operations.
+\begin{table}[H]\centering
+\caption{Synthetic-base sensitivity differences (million simulated cost-proxy units).}
+\begin{tabular}{lr}\toprule Overlay&Forecast minus mean (M)\\\midrule
+Nominal buffer $p=.90$&+32.403\\
+Nominal buffer $p=.98$&+9.034\\
+Lead time $L=2$&+22.349\\
+Lead time $L=7$&+14.593\\
+Initial coverage 1&+25.857\\
+Annual holding .10 / .30&+23.147 / +23.138\\
+Goodwill .10 / .75&+12.759 / +33.473\\\bottomrule
+\end{tabular}
+\end{table}
+Cost differences remain positive across listed overlays; no break-even claim at short lead time or high penalty is supported. Cost-only overlays preserve stock trajectories. The demand-slump reference family has a small simulated holding-cost benefit with full fill under both policies. Under synthetic base, terminal stock is 8.830m V versus 7.551m V, and terminal pipeline 292.443m V versus 274.097m V, baseline versus forecast. These exposures and outstanding procurement commitments stay outside the primary objective; final intervals are right-censored.
+
+\subsection{Business recommendation}
+Use LightGBM for the selected development forecasting task but retain historical mean as the inventory benchmark. Do not replace an inventory policy on forecasting MAE alone. Evaluate cost components, service, terminal exposure and support before policy changes. Rolling targets, cost-aware buffer calibration and longer independent simulations are future experiments requiring a separate design, not completed improvements.
+
+The separately identified F03-C diagnostic applies the same 80 Phase 9 synthetic draws to all three frozen point forecasts and the historical-mean target. Each arm has 11,150 matched complete episodes. It uses a zero uncertainty buffer so the cross-model point-forecast comparison does not transfer LightGBM-only uncertainty to other models.
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}\caption{F03-C synthetic-base point-policy comparison (simulated cost-proxy units, rounded).}\begin{tabular}{lrrrrr}\toprule Target&Cost (M)&$\Delta$ mean&Value fill&Stockout&Cycle service\\\midrule Historical mean&90.79&--&88.23\%&26.98\%&51.43\%\\Seasonal Naive&66.71&-26.52\%&91.36\%&22.01\%&60.06\%\\Holt--Winters&102.98&+13.44\%&86.62\%&29.47\%&49.15\%\\LightGBM&157.31&+73.27\%&79.50\%&36.98\%&35.77\%\\\bottomrule\end{tabular}\end{table}
+The simulator output is conditional on synthetic turnover, schedules and cost assumptions. Receipt-cycle service is the fraction of completed positive-demand cycles with no unmet value, not a nominal guarantee. The result reinforces that better forecast accuracy does not automatically improve a decision policy.
+
+\subsection{Application architecture and deployment}
+Verified development artifacts and the locally authorized June 19 inference bundle serve shared Python application services. The existing Streamlit application keeps its read-only evidence views. FastAPI exposes bounded reads, actual recursive inference and a parameterized synthetic inventory recalculation. The seven-screen React/TypeScript/Vite Observatory consumes that API; a separate controlled-synthetic provider remains distinct and never falls back to canonical Rossmann artifacts.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=stealth,every node/.style={draw,align=center,minimum height=.85cm,text width=3.2cm,font=\small}]
+\node (a) {Verified development evidence\\and local June 19 inference bundle};\node[right=5mm of a] (b) {Shared Python\\application services};
+\node[above right=2mm and 5mm of b,text width=2.7cm] (c) {FastAPI\\saved reads, inference, inventory and replay};
+\node[below right=2mm and 5mm of b,text width=2.7cm] (d) {React Observatory\\7 screens};
+\node[below=4mm of b,text width=2.7cm] (e) {Streamlit\\5 read-only screens};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](b)--(d);\draw[->](b)--(e);
+\end{tikzpicture}
+\caption{Local application architecture; public hosting remains under independent release review.}
+\end{figure}
+The Observatory covers Overview, Data Explorer, EDA Explorer, Forecast Lab, Model Comparison, Inventory Simulator and Monitoring Center. Forecast Lab supports saved issuance with origin-aligned Fit A/B daily bands and actual recursive inference with backend progress. Unsupported custom-plan intervals remain unavailable. Inventory Simulator reuses the accepted Phase 10 event order and returns targets, initial order, costs, service indicators and a 14-day ledger. Input changes clear stale results. The local API preserves nullable Store metadata as JSON null, serves the retrospective monitoring evidence, and validates inventory settings. API liveness is distinct from analytical readiness; no request trains a model.
+
+The owner authorized two dedicated Vercel projects. ADR-035 authorizes public distribution of the listed canonical development artifacts. Both projects were created; neither has received a Rossmann deployment. Vercel requires the first deployment on a new project to target Production, so a Preview candidate cannot be created before a bootstrap Production deployment. The exact Rossmann candidate remains outside Production pending the independent F07-R review and external acceptance. The separate F07-P artificial probe is not the Rossmann application. The release archive contains the allowlisted development bundle, not raw Rossmann source files or protected July outcomes. No public URL, hosted inference or live-service claim is made.
+
+The Inventory Simulator uses bounded synthetic cases and assumptions: lead time 2--7 calendar days, initial stock coverage 1--11 open-day equivalents, holding rate $[0.10,0.30)$, and shortfall penalty rate $[0.10,0.75)$. Supported 90\%, 95\% or 98\% Phase 8 residual quantiles are labeled as uncalibrated when transported to a synthetic path; zero-buffer point mode is available. Matched saved-case checks reproduced the Phase 10 target, cost and service outputs. Changing lead time, initial stock or cost rates changes the corresponding engine output. These controls do not imply physical inventory or realized savings.
+
+\subsection{Development replay monitoring}
+WP4 uses nine pinned Phase 7 artifacts through July 3. The submission includes these inputs and regenerated replay evidence. It verifies 46,830 unique Store--Date keys, 38,553 common eligible observations, and 100\% forecast availability. Reference May 23--June 19 has 25,116 common observations; current June 20--July 3 has 13,437. Monitoring is an offline development replay, not a live production stream.
+\fig{.96}{monitor}{Pooled MAE in the reference and current development periods.}
+LightGBM MAE declines from 912.09 to 794.37 (12.91\% lower). Eight trailing seven-calendar-day current windows meet the support rule of 1,000 common rows and 100 Stores. The illustrative course review threshold is MAE above 115\% of fixed reference for three consecutive valid dates. The final two windows, ending July 2 and July 3, exceed the reference by 18.87\% and 22.31\%; the streak is two and no escalation occurs. Actual input-feature drift is unavailable because the accepted replay contract has no origin-safe predictor values. No automatic refit, final-period read or predictor-drift percentage is established. The local browser exposes the date replay, daily/rolling metrics, missingness checks, store comparisons and empirical interval coverage with denominators. The rule is illustrative, not statistically validated for production.
+
+\newpage\subsection{Limitations and conclusion}
+\begin{itemize}
+\item Monetary turnover cannot identify SKU demand, actual stockout or procurement costs.
+\item Three late-spring Friday origins confound horizon and weekday; sparse Sundays and dependent errors limit generalization. Metadata comparisons are retrospective descriptions, not origin-availability claims or selection evidence.
+\item Daily Fit B coverage falls below nominal; cumulative bounds are not service guarantees and their synthetic transport is unvalidated.
+\item Short origin-frozen episodes and artificial operating parameters limit inventory implications. Better MAE does not guarantee better decisions.
+\item Protected final evaluation and independent F07-R review remain incomplete; no public Vercel candidate has been hosted.
+\end{itemize}
+The strongest verified predictive finding is LightGBM's 48.19\% paired development MAE reduction, with horizon exceptions. Equally important, the forecast-buffer inventory policy fails to improve reference cost. The decision-support workflow preserves adverse results and unavailable evidence rather than claiming unsupported operational success.

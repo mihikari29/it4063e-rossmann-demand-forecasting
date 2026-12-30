@@ -29,7 +29,7 @@ On this pooled population, LightGBM MAE is 48.19% lower than Seasonal Naive and 
 | H9 | 96 | 32 | 752.72 | 903.05 | 1707.53 |
 | H10 | 3,344 | 1,115 | 1025.83 | 2341.77 | 2280.99 |
 
-LightGBM leads both comparators on pooled MAE/RMSE/MAPE/WAPE and has lower common-row MAE at each of the three origins. Its MAE is higher than both comparators at H2 and H9 (97 and 96 rows across 33 and 32 Stores). At H8 it is slightly above Holt-Winters, and at H10 it is above Seasonal Naive. The pooled result therefore does not hold at every horizon.
+All 3,345 Store-date keys have an available raw forecast at each horizon. H2 and H9 are Sundays; most Stores were closed, leaving only 97 and 96 common observed Open=1 metric rows across 33 and 32 Stores. Their small populations reflect the observed opening schedule, not unavailable raw predictions. LightGBM leads both comparators on pooled MAE/RMSE/MAPE/WAPE and has lower common-row MAE at each of the three origins. Its MAE is higher than both comparators at H2 and H9. At H8 it is slightly above Holt-Winters, and at H10 it is above Seasonal Naive. The pooled result therefore does not hold at every horizon.
 
 The generated CSVs include origin, H1–H14, H1–H7/H8–H14, ISO weekday, and Store tables. The Friday origins map each horizon to the same weekday, so these results do not identify separate weekday or feature effects.
 
@@ -39,7 +39,16 @@ Among 1,115 Stores with common rows, strict minimum-MAE counts are Seasonal Naiv
 
 ## Metadata scenarios
 
-Promo, StoreType, Assortment, StateHoliday, and SchoolHoliday remain unsupported because no independently verified exact-key membership artifact is available. The local F03-A authorization did not supply the named-custodian records and exact one-use preparation packet required by CC-02; no real membership projection was prepared or loaded. WP1 L4 execution and independent Sol 6.1 result review remain pending. No subgroup metrics or inferred membership are reported; prior metadata-group metrics and promotion-causality claims are withdrawn from this evidence set.
+The separate owner-authorized F03-B exact-key projection now supports retrospective Promo,
+StoreType, Assortment, StateHoliday and SchoolHoliday comparisons. It reconciles 46,830 observed
+membership keys and 38,553 common eligible rows with the accepted Phase 7 forecasts. LightGBM has
+lower MAE than both comparators in most observed groups, but SchoolHoliday=1 is unfavorable to
+LightGBM: MAE is 1,093.83 versus 1,079.64 for Seasonal Naive (+1.31%) on 3,857 common rows.
+StateHoliday=a has only 120 common rows; StateHoliday=b/c have no observed membership and their
+metrics remain unavailable. Promo and metadata labels are retrospective groupings, not proof of
+availability at each forecast origin or causal effects. These descriptive comparisons do not
+change frozen model selection. WP1 L4 and independent review status remain governed by the relevant
+active plans.
 
 ## Phase 7 reconciliation and provenance
 
@@ -57,4 +66,7 @@ The command reads only the three pinned development_forecasts.parquet files, the
 
 ## Final report and slide corrections
 
-Remove claims of universal StoreType/Assortment superiority, promotion dominance or promotion-covariate causation, a 97-Store Sunday cohort, and a post-Sunday causal mechanism. Replace the unqualified no-leakage statement with the bounded artifact provenance above. Use H2/H9 observation and Store counts and disclose Friday-origin horizon/weekday confounding. Final PDF and PPTX remain unchanged.
+The updated report and slides remove claims of universal StoreType/Assortment superiority,
+promotion causation, a 97-Store Sunday cohort and a post-Sunday causal mechanism. H2/H9 have
+3,345 available raw predictions each; their 97/96 common Open=1 metric rows reflect Sunday
+closures. Friday-origin horizon/weekday confounding remains explicit.

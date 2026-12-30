@@ -1,0 +1,399 @@
+\documentclass[t,aspectratio=169]{beamer}
+\usepackage{fontspec}
+\setsansfont{Arial}
+\usepackage{amsmath,amssymb,booktabs,tabularx}
+\def\slideContentLeftMargin{.65cm}
+\def\slideContentRightMargin{.65cm}
+\def\hustHeaderHeight{1.05cm}
+\usepackage[blue,169]{beamerthemeHUST}
+\usetikzlibrary{positioning}
+\renewcommand{\titlePageTitleX}{-.25cm}
+\renewcommand{\titlePageTitleY}{-.15cm}
+\renewcommand{\hustTitleAlign}{\alignLeft}
+\renewcommand{\hustSubtitleAlign}{\alignLeft}
+\renewcommand{\hustAuthorAlign}{\alignLeft}
+\renewcommand{\hustInstAlign}{\alignLeft}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamercolor{structure}{fg=hustprimary}
+\setbeamertemplate{itemize items}[circle]
+\newcommand{\src}[1]{\par\vspace{1mm}{\tiny\color{black!70}Source: #1}}
+\newcommand{\chart}[2]{\begin{center}\includegraphics[width=#1\linewidth]{figures/#2.pdf}\end{center}}
+\newcommand{\key}[1]{{\color{hustprimary}\bfseries #1}}
+\title{Retail Demand Forecasting\\for Inventory Optimization}
+\subtitle{Rossmann store-level sales and inventory decision support}
+\author{\small Phạm Lê Minh Quang (20235554)\\Trần Quốc Tuấn (20235569)\\Võ Tá Quang Nhật (20225454)\\Nguyễn Trung Hiếu (202416689)\\Nguyễn Gia Minh (202400111)}
+\institute{Group 13 \quad IT4063E, Semester 20261, Class 175884\\Instructor: Dr. Bui Quoc Trung}
+\date{December 2026}
+\begin{document}
+{
+\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{hust-blue-169-title.png}}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=north west,xshift=.95cm,yshift=-1.9cm,text width=12.5cm,align=left] at (current page.north west) {
+{\color{hustprimary}\fontsize{15}{17}\selectfont\bfseries RETAIL DEMAND FORECASTING\\FOR INVENTORY OPTIMIZATION\par}
+\vspace{.12cm}
+{\small\bfseries Rossmann store-level sales and inventory decision support\par}
+\vspace{.18cm}
+{\color{hustprimary}\small\bfseries Group 13 \quad IT4063E (20261), Class 175884\par}
+\vspace{.13cm}
+{\fontsize{9}{11}\selectfont Phạm Lê Minh Quang (20235554)\\Trần Quốc Tuấn (20235569)\\Võ Tá Quang Nhật (20225454)\\Nguyễn Trung Hiếu (202416689)\\Nguyễn Gia Minh (202400111)\par}
+\vspace{.15cm}
+{\color{hustprimary}\fontsize{9}{11}\selectfont\bfseries Instructor: Dr. Bui Quoc Trung \quad December 2026\par}
+};
+\end{tikzpicture}
+\end{frame}
+}
+\showPageNumber
+\useThinBar
+\useStyleLogoOnly
+\begin{frame}{Business question and main findings}
+\textbf{How much turnover will each store generate over the next 14 calendar days, and which simulated replenishment policy performs better?}
+\vspace{.4cm}
+\begin{columns}[T,onlytextwidth]
+\column{.33\textwidth}
+{\LARGE\key{48.19\%}}\\
+Lower pooled development MAE with LightGBM vs. Seasonal Naive
+\column{.33\textwidth}
+{\LARGE\key{91.26\%}}\\
+Fit B daily empirical interval coverage vs. nominal 95\%
+\column{.30\textwidth}
+{\LARGE\key{+73.27\%}}\\
+LightGBM simulated cost vs. historical mean
+\end{columns}
+\vspace{.45cm}
+\begin{block}{Scope}
+Store $\times$ Date monetary Sales, not SKU counts or latent demand. Inventory and costs are synthetic proxies.
+\end{block}
+\src{docs/PROGRESS.md; accepted development results}
+\end{frame}
+\begin{frame}{Data foundation and scope}
+\begin{columns}[T,onlytextwidth]
+\column{.53\textwidth}
+\textbf{Official Rossmann files}
+\begin{tabular}{lr}\toprule
+Train observations&1,017,209\\
+Train stores&1,115\\
+Competition test rows&41,088\\
+Competition test stores&856\\\bottomrule
+\end{tabular}
+\vspace{.3cm}
+\begin{itemize}
+\item Train: Jan 2013--Jul 2015
+\item Immutable CSVs; unique Store--Date keys
+\item Test covers Aug--Sep 2015; no Sales labels
+\end{itemize}
+\column{.43\textwidth}
+\textbf{Synthetic operational layer}
+\begin{itemize}
+\item Lead time, stock, cost, planned promotion and demand stress
+\item Seed 4209; five paired replicates
+\item Separate from model predictors
+\item 82 scenario rows; 1,280,020 daily-context rows
+\item F02 cross-tab: 559 neither; 210 perishable-only; 262 weather-only; 84 both
+\end{itemize}
+\end{columns}
+\src{docs/DATA\_VALIDATION.md; docs/PROGRESS.md}
+\end{frame}
+\begin{frame}{Synthetic supply-chain assumptions}
+\begin{tabularx}{\linewidth}{p{4.2cm}p{3.1cm}X}
+\toprule Input & Range / unit & Generation logic\\\midrule
+Lead time $L$, protection $P$&2--7, 3--8 days&Keyed draw; $P=L+1$\\
+Starting stock&3--11 (base); 1 (stress)&56-day origin-safe mean $\times$ coverage\\
+Discount depth&5--30\%; stress 40\%&Zero outside synthetic promotion\\
+Holding cost $h$&$ca/365$&Procurement ratio $c$, annual rate $a$\\
+Shortfall cost $b$&$(1-c)+g$&Margin proxy plus goodwill penalty\\
+Buffer level $p$&.90, .95, .98&One-sided cumulative residual quantile\\\bottomrule
+\end{tabularx}
+\vspace{.25cm}
+\small Eight operating families. The 294 synthetic perishable Stores receive an illustrative 3--14 day shelf-life range; these fields do not enter frozen predictors.
+\src{docs/DATA\_DICTIONARY.md; completed Phase 9 plan}
+\end{frame}
+\begin{frame}{EDA: weekly dependence and promotion association}
+\begin{columns}[T,onlytextwidth]
+\column{.60\textwidth}
+\chart{1}{promo}
+\small +40.1\% higher median on promoted open days; descriptive association.
+\column{.36\textwidth}
+\textbf{Other observations}
+\begin{itemize}
+\item 844,392 open rows
+\item Open-day median 6,369
+\item Store 1--3 lag-7 ACF: .471, .416, .394
+\item Lag-1 ACF: -.183, .235, .112
+\item Weekday 7: 3,593 rows at 33 stores
+\end{itemize}
+\end{columns}
+\vspace{.16cm}\small Historical full-source EDA preceded the protected-period boundary; excluded from model selection.
+\src{docs/EDA\_FINDINGS.md}
+\end{frame}
+\begin{frame}{Weekly STL and data-quality decisions}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\textbf{Retrospective decomposition}
+\[
+y_t=T_t+S_t+R_t
+\]
+\begin{itemize}
+\item Robust STL, period 7
+\item 112 contiguous days per Store through July 3
+\item Keep observed zeros; no interpolation
+\item Stores 1--3 outputs retained; reconstruction checked
+\end{itemize}
+\column{.49\textwidth}
+\textbf{Validation: 0 errors, 4 warnings}
+\begin{itemize}
+\item 180 stores, 184-day gap: preserve absence
+\item 54 open/zero-Sales rows: retain
+\item 11 missing future Open: audit-only candidate
+\item Preserve structural metadata nulls and valid spikes
+\end{itemize}
+\end{columns}
+\src{docs/EDA\_FINDINGS.md; docs/DATA\_VALIDATION.md; docs/PROGRESS.md}
+\end{frame}
+\begin{frame}{The 29-predictor contract prevents future-label inputs}
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\begin{tabular}{lr}\toprule Group&Count\\\midrule Store identity&1\\Calendar&8\\Holiday/promotion&5\\Store/competition&5\\Exact Sales lags&4\\Rolling statistics&6\\\midrule Total&29\\\bottomrule\end{tabular}
+\column{.47\textwidth}
+\textbf{Origin-safe recursive features}
+\begin{itemize}
+\item Actual history ends at origin
+\item Lags: 1, 7, 14, 28 calendar days
+\item Complete prior windows: 7, 14, 28
+\item Append predictions, then rebuild features
+\item Future actual Sales, Customers and Open excluded
+\end{itemize}
+\end{columns}
+\src{docs/FEATURE\_CONTRACT.md}
+\end{frame}
+\begin{frame}{Three forecasting methods, one chronological protocol}
+\begin{columns}[T,onlytextwidth]
+\column{.31\textwidth}\textbf{Seasonal Naive}\\ Exact prior-week lookup; recursive raw prediction.
+\column{.31\textwidth}\textbf{Holt-Winters}\\ Per-store additive trend and weekly seasonality.
+\column{.32\textwidth}\textbf{Global LightGBM}\\ L1 GBDT, 29 inputs, Trial A, 180 rounds.
+\end{columns}
+\vspace{.45cm}
+\begin{center}
+\begin{tabular}{lrrr}\toprule Origin (2015)&Targets&Requested&Open common\\\midrule
+May 22&May 23--Jun 5&15,610&11,678\\
+Jun 5&Jun 6--19&15,610&13,438\\
+Jun 19&Jun 20--Jul 3&15,610&13,437\\\midrule
+Total&&46,830&38,553\\\bottomrule
+\end{tabular}
+\end{center}
+\small All three candidates have 100\% common-population forecast availability. No random split.
+\src{docs/PROGRESS.md; docs/DECISIONS.md}
+\end{frame}
+\begin{frame}{LightGBM reduces pooled development MAE by 48.19\%}
+\begin{columns}[T,onlytextwidth]
+\column{.56\textwidth}
+\chart{1}{mae}
+\small Same 38,553 observed open store-day labels.
+\column{.40\textwidth}
+\small
+\begin{tabular}{lrr}\toprule Model&RMSE&MAPE\\\midrule
+Naive&2,416.97&26.27\%\\
+H-W&1,708.31&18.37\%\\
+LGBM&1,350.91&11.35\%\\\bottomrule
+\end{tabular}
+\vspace{.3cm}
+\begin{itemize}
+\item LightGBM WAPE: 12.06\%
+\item Wins all three windows and both horizon blocks
+\item Holt-Winters fails H8--14 regression cap
+\end{itemize}
+\end{columns}
+\src{docs/PROGRESS.md; pooled chronological development metrics}
+\end{frame}
+\begin{frame}{Selected horizon exceptions matter}
+\chart{.80}{horizon}
+\small H2/H9 each have 3,345 available raw predictions; only 97/96 common observed Open=1 rows remain because most Stores close Sundays. Friday origins confound horizon and weekday. Metadata strata are retrospective descriptions, not model-selection evidence.
+\src{reports/scenario\_analysis\_summary.md}
+\end{frame}
+\begin{frame}{Metadata scenarios preserve an unfavorable result}
+\begin{columns}[T,onlytextwidth]
+\column{.53\textwidth}
+\textbf{SchoolHoliday = 1}
+\begin{itemize}
+\item Common observed Open=1 rows: 3,857.
+\item LightGBM MAE: 1,093.83.
+\item Seasonal Naive MAE: 1,079.64.
+\item LightGBM is 1.31\% worse in this group.
+\end{itemize}
+\column{.43\textwidth}
+\textbf{Membership and limits}
+\begin{itemize}
+\item 46,830 observed membership keys; 38,553 common rows.
+\item StateHoliday=a has only 120 rows.
+\item StateHoliday=b/c have no observed membership.
+\item Groups are retrospective; they do not prove feature availability or causality.
+\end{itemize}
+\end{columns}
+\src{F03-B exact-key metadata comparison}
+\end{frame}
+\begin{frame}{Two kinds of uncertainty answer different questions}
+\begin{columns}[T,onlytextwidth]
+\column{.46\textwidth}
+\textbf{Daily nominal 95\% intervals}
+\vspace{.15cm}
+\begin{tabular}{lrr}\toprule Fit&Usable&Coverage\\\midrule A&12,258&84.39\%\\B&13,437&91.26\%\\\bottomrule\end{tabular}
+\vspace{.3cm}
+\begin{itemize}
+\item Fit A lacks support at H2, H3, H9
+\item Fit B is 3.74 points below nominal
+\item Closed zero routes inflate pooled coverage
+\end{itemize}
+\column{.50\textwidth}
+\textbf{Cumulative upper bounds}
+\[
+U_k=\max(0,D_k+q_{p,k})
+\]
+\chart{1}{prefix}
+\small Fit B 95\% prefix coverage: 96.77--99.55\% for $k=3,\ldots,8$.
+\end{columns}
+\src{docs/PROGRESS.md; 1,115 assessment prefixes per fit and length}
+\end{frame}
+\begin{frame}{Final July evaluation remains unverified}
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={draw,align=center,text width=3.5cm,minimum height=1.25cm}]
+\node (a) {Development\\ through July 3};\node[right=8mm of a] (b) {Planned block 1\\July 4--17};\node[right=8mm of b] (c) {Planned block 2\\July 18--31};
+\draw[->](a)--(b);\draw[->](b)--(c);
+\end{tikzpicture}
+\end{center}
+\vspace{.3cm}
+\begin{itemize}
+\item Issue the complete H14 block before revealing its outcomes.
+\item On July 17, fresh fit with released history only; preserve selected recipe.
+\item Synthetic fixtures are integrated, not proof of an authorized empirical run.
+\end{itemize}
+\begin{alertblock}{Interpretation}
+No protected July MAE, uplift or interval coverage is included in this presentation.
+\end{alertblock}
+\src{docs/PROGRESS.md; docs/PROJECT\_PLAN.md}
+\end{frame}
+\begin{frame}{Inventory simulation translates forecasts into decisions}
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\textbf{Two frozen standing targets}
+\[
+S_{\mathrm{base}}=m\sum_{h=1}^{P}z_h
+\]
+\[
+S_{\mathrm{fcst}}=\max(D_P,U_P)
+\]
+\[
+Q_t=\max(0,S-IP_t)
+\]
+\small Daily reviews reuse the origin target, not a rolling forecast.
+\column{.47\textwidth}
+\textbf{Daily cost and accounting}
+\[
+C=\sum_{t=1}^{14}(hI_t+bM_t)
+\]
+\begin{itemize}
+\item Receive, consume, charge, order
+\item No backorders; unmatched demand is lost value
+\item Final-day order suppressed
+\item Terminal stock/pipeline separately reported
+\end{itemize}
+\end{columns}
+\src{docs/DECISIONS.md; completed Phase 10 plan}
+\end{frame}
+\begin{frame}{Lower forecast error does not imply lower inventory cost}
+\small F03-C uses 80 matched synthetic draws, eight operating families and 11,150 complete paired episodes per forecast method and family. Zero-buffer point targets keep uncertainty treatment comparable.\vspace{.15cm}
+\begin{center}\scriptsize
+\begin{tabular}{lrrrr}\toprule Target&Cost (million)&Change&Value fill&Stockout / service\\\midrule
+Historical mean&90.79&--&88.23\%&26.98\% / 51.43\%\\
+Seasonal Naive&66.71&-26.52\%&91.36\%&22.01\% / 60.06\%\\
+Holt--Winters&102.98&+13.44\%&86.62\%&29.47\% / 49.15\%\\
+LightGBM&157.31&+73.27\%&79.50\%&36.98\% / 35.77\%\\\bottomrule\end{tabular}
+\end{center}
+\small Simulated turnover-equivalent cost proxies; completed receipt-cycle service is not a nominal guarantee. The better-MAE model does not automatically produce a better simulated inventory result.
+\src{docs/PROGRESS.md; WP3-A business-impact reconciliation}
+\end{frame}
+\begin{frame}{Inventory sensitivity supports a cautious decision}
+\begin{columns}[T,onlytextwidth]
+\column{.53\textwidth}
+\small
+\begin{tabular}{lr}\toprule Overlay&Extra cost (million proxy units)\\\midrule
+$p=.90$&+32.403\\
+$p=.98$&+9.034\\
+$L=2$&+22.349\\
+$L=7$&+14.593\\
+Coverage 1&+25.857\\
+Goodwill .10 / .75&+12.759 / +33.473\\\bottomrule\end{tabular}
+\column{.43\textwidth}
+\textbf{Recommendation}
+\begin{itemize}
+\item Keep the historical mean inventory benchmark.
+\item Evaluate service and cost separately from MAE.
+\item Test rolling targets and calibrated buffers before switching policy.
+\end{itemize}
+\end{columns}
+\vspace{.2cm}
+\small No tested setting supports a break-even claim.
+\end{frame}
+\begin{frame}{Interactive local Observatory and release status}
+\begin{center}
+\begin{tikzpicture}[>=stealth,every node/.style={draw,align=center,text width=2.3cm,minimum height=.72cm,font=\small}]
+\node (a) {Pinned development\\evidence and model};
+\node[right=5mm of a] (b) {Shared Python\\services};
+\node[right=5mm of b] (c) {FastAPI};
+\node[right=5mm of c] (d) {React Observatory\\7 screens};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);
+\end{tikzpicture}
+\end{center}
+\small
+\begin{itemize}
+\item The seven-screen Observatory uses the FastAPI service.
+\item Recursive H1--H14 inference streams backend events; saved Fit A/B intervals remain separate.
+\item Inventory controls recompute targets, ledgers and KPIs through the Phase 10 engine.
+\item Monitoring is historical replay; live feed and feature drift are unavailable.
+\end{itemize}
+\vspace{.12cm}
+\begin{block}{Vercel status}
+Two projects and the artifact allowlist are authorized. First deployment must be Production; no candidate URL is hosted pending F07-R.
+\end{block}
+\src{Local Observatory and F07 release status}
+\end{frame}
+\begin{frame}{Monitoring: two degraded dates, no escalation}
+\begin{columns}[T,onlytextwidth]
+\column{.56\textwidth}
+\chart{1}{monitor}
+\small Reference 25,116 rows; current 13,437.
+\column{.40\textwidth}
+\begin{itemize}
+\item Pooled LightGBM MAE: 12.91\% lower
+\item July 2/3: +18.87\%, +22.31\% vs. reference
+\item Trigger: $>$15\% on 3 valid dates
+\item Two degraded dates; no escalation
+\item Input-feature drift unavailable
+\end{itemize}
+\end{columns}
+\vspace{.16cm}\small Offline replay reproduced. Illustrative threshold; human review only.
+\src{docs/PROGRESS.md; WP4 development replay}
+\end{frame}
+\begin{frame}{Conclusions and limitations}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{Verified development findings}
+\begin{itemize}
+\item LightGBM MAE 871.06 on 38,553 common rows
+\item Daily interval under nominal coverage
+\item Forecast-buffer policy raises reference simulated cost
+\item Interactive local application with recursive inference and inventory recalculation
+\end{itemize}
+\column{.48\textwidth}
+\textbf{Boundaries and next steps}
+\begin{itemize}
+\item Turnover, not physical SKU demand
+\item More origins; independent metadata verification
+\item Test rolling targets, not claim savings
+\item Protected holdout and separate release gates remain open
+\end{itemize}
+\end{columns}
+\vspace{.3cm}
+\small Source and reproducibility instructions: \href{https://github.com/mihikari29/it4063e-rossmann-demand-forecasting}{Group 13 GitHub repository}. No protected July evaluation or public hosted service is claimed. AI assisted code, tests, documentation and reporting; the team reports instructor permission and no separate disclosure requirement.
+\end{frame}
+\hustthankyou
+\end{document}

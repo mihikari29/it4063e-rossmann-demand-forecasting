@@ -15,7 +15,7 @@ project combines descriptive, predictive and prescriptive analytics in a reprodu
 How much store turnover should be expected over the next two weeks, and how do forecast-based
 inventory policies affect simulated service and cost? The project explores sales patterns,
 compares three forecasting methods, quantifies uncertainty, and presents conditional business
-trade-offs through a read-only API and dashboard.
+trade-offs through a local API and interactive dashboard.
 
 ## Dataset and scope
 
@@ -60,14 +60,19 @@ Precomputed evidence + bounded on-demand recursive inference
 The local Observatory now implements seven screens: Overview, Data Explorer, EDA Explorer,
 Forecast Lab, Model Comparison, Inventory Simulator and Monitoring Center. It combines saved
 evidence with actual request-time inference from the verified June 19, 2015 LightGBM model.
-Forecast progress follows backend events. The current inventory screen retrieves saved synthetic
-comparisons; it does not recalculate user-edited policies. Missing EDA evidence stays visibly
-unavailable. Monitoring labels its historical development replay and evidence population.
+Forecast progress follows backend events. The Inventory Simulator recalculates bounded synthetic
+policy assumptions through the existing Phase 10 event-order engine and returns a 14-day ledger.
+Its turnover equivalents and cost proxies are not physical stock or observed savings. Missing EDA
+evidence stays visibly unavailable. Monitoring labels its historical development replay and evidence
+population.
 
-The target uses separate Vercel projects for FastAPI and the interactive frontend. This is an
-architecture objective, not an implementation or deployment claim. The existing Streamlit app and
-explicit controlled-synthetic profile remain local foundations. The profile uses authored example
-values and makes no canonical forecast or empirical uncertainty claim. See [ADR-031](docs/DECISIONS.md#adr-031--vercel-observatory-and-bounded-on-demand-forecasting)
+The owner authorized two dedicated Vercel projects and public distribution of the explicit
+development artifact allowlist in ADR-035. The projects and deployable candidates are prepared, but
+the Rossmann API and frontend are not hosted. Vercel requires the first deployment to each new
+project to target Production, so the Preview candidate remains blocked pending the bootstrap path
+and independent F07-R release review. The existing Streamlit app and explicit controlled-synthetic
+profile remain local foundations. The profile uses authored example values and makes no canonical
+forecast or empirical uncertainty claim. See [ADR-035](docs/DECISIONS.md#adr-035--owner-authorized-canonical-development-release)
 and the [remaining work and release gates](docs/PROJECT_PLAN.md).
 
 ## Results and limitations
@@ -87,8 +92,9 @@ Bounded WP1-C evidence reuses the pinned Phase 7 development forecasts through 2
 horizon, weekday and descriptive Store comparisons. Separately, owner-authorized F03 work prepared
 exact-key Promo, StoreType, Assortment, StateHoliday and SchoolHoliday groupings and completed
 weekly STL for Stores 1–3. Its metadata population reconciles 46,830 observed membership keys to
-38,553 common eligible metric rows, with MAPE by forecast horizon and origin (H2/H9 have only 97/96
-common rows under accepted forecast availability). The local EDA view also exposes descriptive
+38,553 common eligible metric rows, with MAPE by forecast horizon and origin. H2 and H9 each have
+3,345 available raw forecasts; their 97 and 96 common metric rows cover 33 and 32 Stores because
+most Stores were closed on those Sundays. The local EDA view also exposes descriptive
 28-lag observed-Sales autocorrelation and an STL-residual review screen. The matched F03-C inventory
 diagnostic uses the same 80 Phase 9
 synthetic scenario draws for all three frozen forecast methods and both policies, with zero
@@ -96,7 +102,10 @@ uncertainty buffer across eight operating families, with 11,150 matched complete
 model and family. In `synthetic_base`, forecast-policy cost versus the historical-mean target was
 73.27% higher for LightGBM, 13.44% higher for Holt-Winters and 26.52% lower for Seasonal Naive.
 These results remain local; inventory values are simulated retail-turnover equivalents, not
-realized savings. See the [F03 reproduction guide](data/README.md#owner-authorized-local-development-analysis-f03).
+realized savings. SchoolHoliday=1 is an unfavorable LightGBM subgroup: its MAE is 1.31% higher
+than Seasonal Naive on 3,857 common rows. StateHoliday=b/c have no observed membership and remain
+unavailable. All metadata groupings are retrospective, descriptive and do not change model
+selection. See the [F03 reproduction guide](data/README.md#owner-authorized-local-development-analysis-f03).
 
 The F02 synthetic Store-context sidecar has a separate reproducible EDA command:
 
@@ -187,9 +196,11 @@ OpenAPI is available at `http://127.0.0.1:8000/docs`.
 
 For example, request
 `http://127.0.0.1:8000/api/v1/forecasts?store_id=1&forecast_origin=2015-06-19`.
-Canonical artifacts are ignored and unavailable in a fresh checkout; dependent routes return
-sanitized `503` responses while health remains available. Local F03/F04 evidence and model files
-are not approved for public redistribution. See the
+The regular source checkout keeps generated runtime artifacts ignored; the final Group 13 archive
+includes the exact ADR-035 allowlisted API candidate for local reproduction. Dependent routes in a
+checkout without those artifacts return sanitized `503` responses while health remains available.
+ADR-035 authorizes public distribution of the listed canonical development bundle, but authorization
+is separate from an actual hosted deployment. No public URL or hosted inference is claimed. See the
 [local application guide](docs/LOCAL_APPLICATION.md) for requirements and recovery.
 
 The separate `demo_streamlit_app.py` requires both `ROSSMANN_DEMO_PROFILE=controlled_synthetic_demo`
@@ -250,38 +261,31 @@ rules are illustrative course thresholds, not statistically validated operationa
 
 ## Current status and remaining deliverables
 
-The development analytics and local application core (Phases 0–12) are complete. The accepted
-synthetic API/dashboard are integrated; formal Milestone B closeout remains pending. The offline
-WP5-B release candidate has outstanding independent-review findings and remains outside the integrated
-implementation. Phase 13 fixture slices are integrated; real final evaluation remains **PLANNED /
-NOT APPROVED**.
+The local React Observatory supports saved forecasts and empirical intervals, bounded June 19
+recursive inference, synthetic inventory recalculation through the accepted Phase 10 engine, and
+historical monitoring replay. The final source snapshot preserves accepted forecasting and inventory
+methods. Protected July evaluation remains **PLANNED / NOT APPROVED**.
 
-ADR-031 records the Vercel Observatory target and on-demand inference contract. Neither is
-implemented or deployed. The June 19 model/history release, synthetic extension parameters, verified
-metadata scenarios, real development-only STL evidence, cross-model inventory impact, origin-safe
-feature-drift evidence, independent reviews and public release approvals remain outstanding. The
-owner-reported F02 course-development authorization is recorded in PROGRESS.
-The
-project plan is the single work-package roadmap.
+The owner authorized two dedicated Vercel projects and the ADR-035 artifact allowlist. Both projects
+exist, and the API candidate and frontend configuration are prepared. No Rossmann payload has been
+hosted: Vercel rejected a Preview-first deployment because a new project must first receive a
+Production deployment. The separate empty-bootstrap choice and F07-R review remain open. No public
+URL or hosted acceptance is claimed. The [roadmap](docs/PROJECT_PLAN.md) records these release gates.
 
-### Verified course reporting materials
+### Final course reporting materials
 
-- [Detailed report (PDF)](reports/deliverables/Rossmann_Demand_Forecasting_Final_Report.pdf)
-- [Presentation (PDF)](reports/deliverables/Rossmann_Demand_Forecasting_Presentation.pdf)
-- [Presentation (PPTX compatibility copy)](reports/deliverables/Rossmann_Demand_Forecasting_Presentation.pptx)
+- [Detailed report (29-page PDF)](reports/deliverables/Rossmann_Demand_Forecasting_Final_Report.pdf)
+- [Presentation (20-slide PDF)](reports/deliverables/Rossmann_Demand_Forecasting_Presentation.pdf)
+- [Editable Beamer source and HUST theme](reports/deliverables/source/latex/slides/Slide_HUST.tex)
+- [Reproduction instructions](reports/deliverables/REPRODUCIBILITY.md)
+- [Local demo instructions](reports/deliverables/LIVE_DEMO.md)
 
-The corrected 23-page report and 19-slide deck describe the verified analytical snapshot at
-`46a4420f26040d296ad3ccf6d8f9510b2fc8f56f`. The private course archive and its editable LaTeX
-masters, original evidence and integrity manifest were prepared and verified locally. The archive
-remains pinned to that source revision. The revised report records the contribution shares
-confirmed by all five members (30%, 25%, 15%, 15%, 15%) and distinguishes earlier
-confirmed workstreams from proposed responsibilities. The report and deck disclose limitations,
-AI assistance, and the incomplete public deployment. The group has elected to submit the frozen package with
-disclosed limitations. The project owner reports that the instructor permits AI-assisted development and does not
-require
-a separate AI-assistance declaration; this has not been independently verified. F02 now has a
-generated local Store context sidecar and provenance manifest. Live service, independent review,
-external acceptance and public release gates remain open.
-Current services stay on localhost. Metadata scenario membership, independent WP1/WP4 acceptance,
-unavailable original STL outputs, protected final evaluation and Vercel release gates remain open.
-The [roadmap](docs/PROJECT_PLAN.md) records the remaining boundaries.
+The final course archive is built at `submission/final/13.zip` and is provided separately from the
+source tree.
+
+The report and Beamer deck use the recovered official templates and the current verified results.
+The report retains the confirmed five-member roster and contribution shares. The older PPTX file is
+a historical compatibility copy and is excluded from the final archive; the editable Beamer source,
+theme and required image assets are included. The report uses analytical figures and an application
+architecture diagram; no fresh React UI screenshots were captured. The archive includes the exact
+ADR-035 API candidate and excludes raw Rossmann source files and protected July outcomes.

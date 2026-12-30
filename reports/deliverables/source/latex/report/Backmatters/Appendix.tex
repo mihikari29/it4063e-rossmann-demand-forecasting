@@ -1,0 +1,24 @@
+\section*{APPENDIX: COURSE TRACEABILITY AND REPRODUCTION}
+\addcontentsline{toc}{section}{APPENDIX: COURSE TRACEABILITY AND REPRODUCTION}
+\begin{table}[H]\centering\small
+\caption{Course-module traceability at submission snapshot.}
+\begin{tabularx}{\linewidth}{p{3.3cm}X X}\toprule Module&Evidence&Boundary\\\midrule
+1 Business/data&Dictionary, seed 4209 scenarios and F02 sidecar across 1,115 Stores&Synthetic context only; no causal/product inference\\
+2 EDA&Validation, trend/seasonality, robust weekly STL, ACF, residual screen and metadata comparisons&STL/ACF use bounded development evidence; metadata is retrospective\\
+3 Cleaning&Source validation and dispositions&No measured stockout\\
+4 Features&29-predictor contract&Origin-availability assumptions\\
+5 Models&Three-model metrics and uncertainty&Final holdout unverified\\
+6 Deployment&Local FastAPI and seven-screen interactive React Observatory&Dedicated Vercel projects created; hosted candidate awaits F07-R\\
+7 Monitoring&Local WP4 replay and notebook&Actual feature drift unavailable\\
+8 Report&Refreshed report, Beamer source, reproducibility guide and final archive&Public hosted URLs and independent acceptance pending\\\bottomrule
+\end{tabularx}
+\end{table}
+\noindent\textbf{Repository:} \url{https://github.com/mihikari29/it4063e-rossmann-demand-forecasting}. The archive includes source, tests, notebooks, lockfile, dictionary, refreshed documents and the allowlisted canonical development release bundle. It excludes raw Rossmann source files and protected July outcomes. Superseded legacy report and slides are not submission deliverables.
+
+\noindent\textbf{Fixture quick start (Python 3.14, source root):}
+{\footnotesize\begin{verbatim}
+uv sync --locked --extra dev --extra api --extra dashboard --python 3.14
+uv run --locked --extra dev --extra api --extra dashboard python -m pytest
+\end{verbatim}}
+Fixture tests require no Rossmann files or credentials. The archive includes the nine pinned Phase 7 inputs and six Phase 10 inputs, with verified uncertainty and application evidence. Scenario analysis, inventory business impact and development replay commands were rerun in an isolated submission copy. Raw source files and protected outcomes are excluded; full pipeline refitting requires separate authorized source access. The release manifest identifies the included runtime artifacts and hashes. \texttt{REPRODUCIBILITY.md} specifies the checks, artifact roster and limitations.
+

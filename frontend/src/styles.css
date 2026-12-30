@@ -216,6 +216,8 @@ tbody tr:last-child td { border-bottom: 0; }
 }
 
 @media (max-width: 520px) {
+  .sidebar nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+  .nav-button { justify-content: center; min-width: 0; min-height: 36px; padding: 4px 6px; text-align: center; line-height: 1.15; white-space: normal; }
   .metric-grid, .three-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .metric { padding: 12px; }
   .metric strong { font-size: 19px; }

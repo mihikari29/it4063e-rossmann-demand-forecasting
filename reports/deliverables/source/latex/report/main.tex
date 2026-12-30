@@ -1,0 +1,120 @@
+% This template is translated by Trang Nguyen Minh and Hanh Nguyen Hong, from BKIC 611 lab with love <3
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass{article} % 
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage[fontsize=13pt]{scrextend} % Set fontsize=13pt
+%\usepackage[paperheight=29.7cm,paperwidth=21cm,right=2cm,left=3cm,top=2cm,bottom=2.5cm]{geometry}% Chuẩn A4, căn lề phải, trái, trên, dưới.
+\usepackage[paperheight=29.7cm,paperwidth=21cm,right=2cm,left=3cm,top=2cm,bottom=2.5cm,twoside]{geometry}% Chuẩn A4, căn lề phải, trái, trên, dưới.
+
+\usepackage{graphicx} 
+\usepackage{float} 
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning} 
+\usepackage{indentfirst} 
+\renewcommand{\baselinestretch}{1.15} % Line space 1.2
+\setlength{\parskip}{4pt} % Spacing after
+\setlength{\parindent}{1cm} % Set khoảng cách thụt đầu dòng mỗi đoạn
+\usepackage{titlesec} 
+\setcounter{secnumdepth}{4} % 4 Heading
+\titlespacing*{\section}{0pt}{0pt}{30pt} % Heading 1
+\titleformat*{\section}{\fontsize{16pt}{19.2pt}\selectfont \bfseries \centering}
+
+\titlespacing*{\subsection}{0pt}{10pt}{0pt} % Heading 2
+\titleformat*{\subsection}{\fontsize{14pt}{16.8pt}\selectfont \bfseries}
+
+\titlespacing*{\subsubsection}{0pt}{10pt}{0pt} % Heading 3
+\titleformat*{\subsubsection}{\fontsize{13pt}{15.6pt}\selectfont \bfseries \itshape}
+
+\titlespacing*{\paragraph}{0pt}{10pt}{0pt} % Heading 4
+\titleformat*{\paragraph}{\fontsize{13pt}{15.6pt}\selectfont \itshape}
+
+\renewcommand{\figurename}{\fontsize{12pt}{0pt}\selectfont \bfseries Figure}
+\renewcommand{\thefigure}{\thesection.\arabic{figure}}
+\usepackage[font=bf]{caption}
+\captionsetup[figure]{labelsep=space}
+
+\renewcommand{\tablename}{\fontsize{12pt}{0pt}\selectfont \bfseries Table}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+\captionsetup[table]{labelsep=space}
+
+\usepackage{multicol,multirow,tabularx}
+\newcolumntype{s}{>{\hsize=.3\hsize}X}
+\newcolumntype{y}{>{\hsize=.4\hsize}X}
+\newcolumntype{d}{>{\hsize=.1\hsize}X}
+\newcolumntype{a}{>{\hsize=1.1\hsize}X}
+\newcolumntype{g}{>{\hsize=5\hsize}X}
+\newcolumntype{C}[1]{>{\hsize=#1\hsize\centering\arraybackslash}X}
+\newcolumntype{R}[1]{>{\hsize=#1\hsize\raggedleft\arraybackslash}X}
+\newcolumntype{L}[1]{>{\hsize=#1\hsize\raggedright\arraybackslash}X}
+\renewcommand{\tabularxcolumn}[1]{>{\small}m{#1}}
+
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{defn}[theorem]{Defenition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\usepackage{booktabs,longtable,enumitem} % Thư viện tạo chữ linh tinh.
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\refname}{REFERENCES}
+
+\usepackage[unicode]{hyperref}\usepackage{xurl}
+\usepackage{colortbl}
+\definecolor{LightCyan}{rgb}{0.88,1,1}
+\usepackage{forloop}
+\newcounter{loopcntr}
+\newcommand{\rpt}[2][1]{\forloop{loopcntr}{0}{\value{loopcntr}<#1}{#2}}
+
+\usepackage[ddmmyyyy]{datetime}
+\usepackage{amsmath}
+\usepackage{nameref}
+\usepackage{rotating}
+\usepackage{bm}
+\DeclareRobustCommand{\vect}[1]{\bm{#1}}
+\pdfstringdefDisableCommands{%
+  \renewcommand{\vect}[1]{#1}%
+}
+
+
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\setlist{nosep,leftmargin=*}
+\newcommand{\source}[1]{\par\noindent{\small\textit{Source: #1.}}}
+\newcommand{\fig}[3]{\begin{figure}[H]\centering\includegraphics[width=#1\linewidth]{Figures/#2.pdf}\caption{#3}\end{figure}}
+
+\setcounter{tocdepth}{1}\sloppy\begin{document}
+\input{Frontmatters/Cover page}
+\pagenumbering{roman}
+\input{Frontmatters/Abstract}
+\tableofcontents
+\newpage
+\input{Frontmatters/Abbreviations}
+\listoffigures
+\listoftables
+\newpage
+\input{Frontmatters/Duty roster}
+\newpage
+\pagenumbering{arabic}
+\input{Chapters/Chapter 1}
+\newpage
+\input{Chapters/Chapter 2}
+\newpage
+\input{Chapters/Chapter 3}
+\newpage
+\input{Chapters/Chapter 4}
+\newpage
+\input{Backmatters/Appendix}
+\newpage
+\phantomsection\addcontentsline{toc}{section}{REFERENCES}
+\begin{thebibliography}{99}
+\bibitem{announcement} IT4063E, \textit{Retail Demand Forecasting for Inventory Optimization (FMCG): Group Project Announcement}, Semester 20261.
+\bibitem{rossmann} Kaggle, \textit{Rossmann Store Sales}, \url{https://www.kaggle.com/c/rossmann-store-sales}.
+\bibitem{repo} Group 13, \textit{Rossmann Sales Forecasting and Inventory Decision Support}, snapshot 46a4420f26040d296ad3ccf6d8f9510b2fc8f56f. \url{https://github.com/mihikari29/it4063e-rossmann-demand-forecasting}.
+\bibitem{stl} R. B. Cleveland et al., STL: A Seasonal-Trend Decomposition Procedure Based on Loess, Journal of Official Statistics, 6(1), 3--73, 1990.
+\bibitem{hyndman} R. J. Hyndman and G. Athanasopoulos, \textit{Forecasting: Principles and Practice}, 3rd ed., OTexts, 2021. \url{https://otexts.com/fpp3/}.
+\bibitem{lgb} G. Ke et al., LightGBM: A Highly Efficient Gradient Boosting Decision Tree, Advances in Neural Information Processing Systems 30, 2017.
+\bibitem{docs} Group 13, repository evidence at snapshot [3]: \texttt{docs/PROGRESS.md}, \texttt{DATA\_VALIDATION.md}, \texttt{EDA\_FINDINGS.md}, \texttt{FEATURE\_CONTRACT.md}, \texttt{DATA\_DICTIONARY.md}, \texttt{DECISIONS.md}, and \texttt{reports/scenario\_analysis\_summary.md}.
+\end{thebibliography}
+\end{document}

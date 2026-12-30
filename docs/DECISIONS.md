@@ -511,3 +511,28 @@ This decision authorizes local development preparation and localhost inference o
 authorize redistribution of the Booster, history, Store metadata, forecasts or derived outputs;
 public Vercel content, model, API and hosting remain subject to the existing rights, security,
 resource, review and owner-release gates. The protected July outcomes remain excluded.
+
+## ADR-035 — Owner-Authorized Canonical Development Release
+
+**Accepted for the owner-authorized F07 release candidate (2026-12-30).** The project owner has
+explicitly authorized two new dedicated Vercel projects named
+`rossmann-demand-forecasting-frontend` and `rossmann-demand-forecasting-api`, and public distribution
+of the canonical development artifacts served by the Observatory. This authorization covers the
+pinned June 19 Booster, origin-censored history, static Store metadata, Phase 7 development
+forecasts and comparison evidence, Phase 8 development intervals, F02/F03/F03-C evidence, Phase 9
+synthetic scenarios, Phase 10 simulated inventory outputs, and the development monitoring replay.
+It does not include raw source files, outcomes after 2015-07-03, or Phase 13 artifacts.
+
+Use a distinct release manifest with a pinned exact-file inventory and the applicable user
+authorization record. Keep the original ADR-034 F04 manifest immutable and `local_only`; the
+release manifest alone enables `public_canonical_development` inference status. Requests remain
+bounded to the verified June 19 origin and H1–H14, and saved uncertainty/inventory identities keep
+their accepted contracts. Public UI copy must retain the cutoff, source-availability, synthetic
+equivalent-value, and non-guaranteed service limitations.
+
+This decision supersedes only ADR-034's prohibition on public redistribution for the listed
+artifacts and ADR-031's prior absence of Vercel release authorization. It authorizes preparation and
+deployment of the exact candidate to the two named projects. It does not waive the public-demo
+plan's independent security/release review, human acceptance, external test, rollback, instructor
+disposition, or production-acceptance gates. The existing Double Ratchet Observatory and portfolio
+projects remain outside scope; no purchase or protected-outcome access is authorized.
