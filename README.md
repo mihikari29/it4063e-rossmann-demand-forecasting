@@ -69,10 +69,11 @@ population.
 The owner authorized two dedicated Vercel projects and public distribution of the explicit
 development artifact allowlist in ADR-035. The projects and deployable candidates are prepared, but
 the Rossmann API and frontend are not hosted. Vercel requires the first deployment to each new
-project to target Production, so the Preview candidate remains blocked pending the bootstrap path
-and independent F07-R release review. The existing Streamlit app and explicit controlled-synthetic
-profile remain local foundations. The profile uses authored example values and makes no canonical
-forecast or empirical uncertainty claim. See [ADR-035](docs/DECISIONS.md#adr-035--owner-authorized-canonical-development-release)
+project to target Production. Empty, non-Rossmann bootstrap content has not been authorized, and the
+canonical candidate still requires independent F07-R review before Production. The existing
+Streamlit app and explicit controlled-synthetic profile remain local foundations. It uses authored
+example values and makes no canonical forecast or empirical uncertainty claim. See
+[ADR-035](docs/DECISIONS.md#adr-035--owner-authorized-canonical-development-release)
 and the [remaining work and release gates](docs/PROJECT_PLAN.md).
 
 ## Results and limitations
@@ -269,8 +270,9 @@ methods. Protected July evaluation remains **PLANNED / NOT APPROVED**.
 The owner authorized two dedicated Vercel projects and the ADR-035 artifact allowlist. Both projects
 exist, and the API candidate and frontend configuration are prepared. No Rossmann payload has been
 hosted: Vercel rejected a Preview-first deployment because a new project must first receive a
-Production deployment. The separate empty-bootstrap choice and F07-R review remain open. No public
-URL or hosted acceptance is claimed. The [roadmap](docs/PROJECT_PLAN.md) records these release gates.
+Production deployment. Placeholder publication has not been authorized, and F07-R review remains
+open. No public URL or hosted acceptance is claimed. The [roadmap](docs/PROJECT_PLAN.md) records
+these release gates.
 
 ### Final course reporting materials
 
@@ -281,7 +283,8 @@ URL or hosted acceptance is claimed. The [roadmap](docs/PROJECT_PLAN.md) records
 - [Local demo instructions](reports/deliverables/LIVE_DEMO.md)
 
 The final course archive is built at `submission/final/13.zip` and is provided separately from the
-source tree.
+source tree. Its payload hashes, ZIP checksum and clean-extraction rebuild are recorded in the
+package manifest; verification status is summarized in [PROGRESS](docs/PROGRESS.md).
 
 The report and Beamer deck use the recovered official templates and the current verified results.
 The report retains the confirmed five-member roster and contribution shares. The older PPTX file is
