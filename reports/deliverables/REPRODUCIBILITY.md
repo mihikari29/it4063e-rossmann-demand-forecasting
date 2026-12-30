@@ -20,12 +20,12 @@ npm --prefix frontend ci
 npm --prefix frontend run build
 ```
 
-The archive's `deployment/artifacts/rossmann-demand-forecasting-api-candidate-v4/` directory is a
+The archive's `deployment/artifacts/rossmann-demand-forecasting-api-candidate-v5/` directory is a
 self-contained deployment bundle with a pinned runtime manifest. Start the API from the project root
 with the root locked API environment:
 
 ```powershell
-$bundle = (Resolve-Path "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v4").Path
+$bundle = (Resolve-Path "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v5").Path
 uv run --locked --extra api python -m uvicorn app:app --app-dir $bundle --host 127.0.0.1 --port 8000
 ```
 
@@ -48,7 +48,7 @@ The archive is ZIP-compatible and includes its source revision in the manifest. 
 packager from an extracted copy is supported with:
 
 ```powershell
-uv run --locked python scripts/build_submission_archive.py --candidate deployment/artifacts/rossmann-demand-forecasting-api-candidate-v4
+uv run --locked python scripts/build_submission_archive.py --candidate deployment/artifacts/rossmann-demand-forecasting-api-candidate-v5
 ```
 
 Public deployment is not claimed. The two Vercel projects exist, but the initial Production

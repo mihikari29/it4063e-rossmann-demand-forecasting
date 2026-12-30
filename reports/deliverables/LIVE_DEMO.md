@@ -8,12 +8,12 @@ available yet, and this guide does not describe a hosted service.
 From the extracted project root in PowerShell:
 
 ```powershell
-$bundle = (Resolve-Path "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v4").Path
+$bundle = (Resolve-Path "deployment/artifacts/rossmann-demand-forecasting-api-candidate-v5").Path
 uv run --locked --extra api python -m uvicorn app:app --app-dir $bundle --host 127.0.0.1 --port 8000
 ```
 
 The API provides health/readiness and OpenAPI at `http://127.0.0.1:8000/health`,
-`http://127.0.0.1:8000/ready` and `http://127.0.0.1:8000/docs`.
+`http://127.0.0.1:8000/health/ready` and `http://127.0.0.1:8000/docs`.
 
 ## Start the dashboard
 

@@ -119,7 +119,12 @@ def _copy_tree(root: Path, stage: Path, relative: str) -> None:
     destination = stage / relative
     if not source.is_dir():
         raise FileNotFoundError(f"Required public-release directory is missing: {relative}")
-    shutil.copytree(source, destination, dirs_exist_ok=True)
+    shutil.copytree(
+        source,
+        destination,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
 
 
 def _write_json(path: Path, value: Any) -> None:
