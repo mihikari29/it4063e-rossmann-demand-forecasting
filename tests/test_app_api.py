@@ -30,7 +30,14 @@ from rossmann_forecasting.app.contracts import (
     InvalidArtifactRequestError,
     UnavailableReason,
 )
-from rossmann_forecasting.app.services import ApplicationServices
+from rossmann_forecasting.app.inference import (
+    _STATIC_FIELDS,
+    F04_MANIFEST_SHA256,
+    PHASE7_MODEL_SHA256,
+    SUPPORTED_ORIGIN,
+    LocalInferenceRuntime,
+)
+from rossmann_forecasting.app.services import ApplicationServices, json_safe
 from rossmann_forecasting.inventory.simulation import (
     POLICY_SUMMARY_SCHEMA,
 )
@@ -58,6 +65,119 @@ def _error_payload(response, status_code: int, code: str) -> dict[str, object]:
     return payload
 
 
+def test_store_catalog_preserves_nullable_metadata_as_json_null() -> None:
+    values = {
+        "Store": 1,
+        "StoreType": "a",
+        "Assortment": "a",
+        "CompetitionDistance": float("nan"),
+        "CompetitionOpenSinceMonth": 9,
+        "CompetitionOpenSinceYear": 2008,
+        "Promo2": 0,
+        "Promo2SinceWeek": None,
+        "Promo2SinceYear": None,
+        "PromoInterval": None,
+    }
+    assert set(values) == {"Store", *_STATIC_FIELDS}
+    runtime = LocalInferenceRuntime(root=".")
+    runtime._loaded = True
+    runtime._store_context = pd.DataFrame([values]).set_index("Store", drop=False)
+
+    result = json_safe(runtime.store_catalog(1))
+
+    assert result["rows"][0]["CompetitionDistance"] is None
+    assert result["rows"][0]["PromoInterval"] is None
+    with pytest.raises(ValueError, match="non-finite"):
+        json_safe({"invalid_numeric": float("inf")})
+
+
+def test_public_inference_release_manifest_requires_pinned_development_scope(
+    tmp_path, monkeypatch
+) -> None:
+    manifest_path = tmp_path / "release.json"
+    manifest = {
+        "schema_version": "rossmann-canonical-development-release-v1",
+        "release_profile": "canonical_development_through_2015-07-03",
+        "release_id": "f07-canonical-dev-0123456789ab",
+        "public_distribution_authorized": True,
+        "artifact_inventory_sha256": "a" * 64,
+        "inference_manifest_sha256": F04_MANIFEST_SHA256,
+        "model_sha256": PHASE7_MODEL_SHA256,
+        "forecast_origin": SUPPORTED_ORIGIN.isoformat(),
+        "development_cutoff": "2015-07-03",
+        "protected_period_outcomes_included": False,
+        "authorization_record": "ADR-035",
+    }
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    expected_sha256 = "b" * 64
+    monkeypatch.setattr("rossmann_forecasting.app.inference._sha256", lambda _: expected_sha256)
+    runtime = LocalInferenceRuntime(
+        root=tmp_path,
+        release_manifest_path=manifest_path,
+        expected_release_manifest_sha256=expected_sha256,
+    )
+
+    assert runtime._read_public_release_manifest() == manifest
+
+    manifest["protected_period_outcomes_included"] = True
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="outside the approved scope"):
+        runtime._read_public_release_manifest()
+
+
+def test_inventory_recalculation_route_forwards_validated_controls() -> None:
+    class RecordingInventory:
+        values: dict[str, object] | None = None
+
+        def recalculate(self, **values: object) -> dict[str, object]:
+            self.values = values
+            return {"state": "available", "policy_id": values["policy_id"]}
+
+    runtime = RecordingInventory()
+    client = TestClient(create_app(inventory_recalculator=runtime))
+    response = client.post(
+        "/api/v1/inventory/recalculate",
+        json={
+            "case_id": "calendar_closure-20150605-r00--reference",
+            "store_id": 1,
+            "policy_id": "lightgbm_buffer_standing_target",
+            "supplier_lead_time": 4,
+            "initial_stock_coverage_days": 5,
+            "annual_holding_rate": 0.20,
+            "goodwill_penalty_rate": 0.25,
+            "buffer_probability": 0.95,
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["state"] == "available"
+    assert runtime.values == {
+        "case_id": "calendar_closure-20150605-r00--reference",
+        "store_id": 1,
+        "policy_id": "lightgbm_buffer_standing_target",
+        "supplier_lead_time": 4,
+        "initial_stock_coverage_days": 5.0,
+        "annual_holding_rate": 0.2,
+        "goodwill_penalty_rate": 0.25,
+        "buffer_probability": 0.95,
+    }
+
+    invalid = client.post(
+        "/api/v1/inventory/recalculate",
+        json={
+            "case_id": "calendar_closure-20150605-r00--reference",
+            "store_id": 1,
+            "policy_id": "lightgbm_buffer_standing_target",
+            "supplier_lead_time": 1,
+            "initial_stock_coverage_days": 5,
+            "annual_holding_rate": 0.20,
+            "goodwill_penalty_rate": 0.25,
+            "buffer_probability": None,
+        },
+    )
+    assert invalid.status_code == 422
+
+
 def test_health_is_fixed_and_does_not_call_services(fixture_store: FixtureStore) -> None:
     class NeverCalledServices:
         def __getattr__(self, name: str):
@@ -70,22 +190,276 @@ def test_health_is_fixed_and_does_not_call_services(fixture_store: FixtureStore)
     assert response.json() == {"status": "ok", "mode": "local_read_only"}
 
 
-def test_app_exposes_only_the_seven_frozen_get_routes(fixture_store: FixtureStore) -> None:
+def test_app_preserves_read_only_routes_and_adds_bounded_inference_routes(
+    fixture_store: FixtureStore,
+) -> None:
     application = create_app(ApplicationServices(fixture_store.reader()))
 
     routes = {
         (route.path, method) for route in application.routes for method in (route.methods or set())
     }
 
-    assert routes == {
+    assert {
         ("/health", "GET"),
+        ("/health/ready", "GET"),
         ("/api/v1/catalog", "GET"),
         ("/api/v1/forecasts", "GET"),
         ("/api/v1/uncertainty", "GET"),
         ("/api/v1/model-comparison", "GET"),
         ("/api/v1/inventory", "GET"),
         ("/api/v1/history", "GET"),
+        ("/api/v1/inference/status", "GET"),
+        ("/api/v1/inference/history", "GET"),
+        ("/api/v1/on-demand/forecast", "POST"),
+        ("/api/v1/on-demand/forecast/stream", "POST"),
+        ("/api/v1/eda/cross-model-inventory", "GET"),
+        ("/api/v1/monitoring/replay", "GET"),
+        ("/api/v1/monitoring/replay/stores", "GET"),
+    }.issubset(routes)
+
+
+def _on_demand_request(**overrides: object) -> dict[str, object]:
+    request: dict[str, object] = {
+        "store_id": 1,
+        "forecast_origin": "2015-06-19",
+        "horizon_days": 2,
+        "promo": [0, 1],
+        "state_holiday": ["0", "0"],
+        "school_holiday": [0, 0],
+        "open_schedule": [1, None],
     }
+    request.update(overrides)
+    return request
+
+
+class _FakeInferenceRuntime:
+    def status(self) -> dict[str, object]:
+        return {"state": "available", "scope": "fixture"}
+
+    def forecast(self, **kwargs) -> dict[str, object]:
+        callback = kwargs.pop("progress_callback", None)
+        if callback is not None:
+            callback({"event": "model_loaded", "model_id": "fixture"})
+            callback({"event": "horizon_completed", "horizon": 1})
+            callback({"event": "completed", "completed_horizons": 2})
+        return {
+            "state": "available",
+            "mode": "on_demand_recursive",
+            "store_id": kwargs["store_id"],
+            "forecast_origin": kwargs["forecast_origin"].isoformat(),
+            "horizon_days": kwargs["horizon"],
+            "points": [
+                {"horizon": 1, "raw_forecast": 100.0, "operational_forecast": 100.0},
+                {"horizon": 2, "raw_forecast": 110.0, "operational_forecast": None},
+            ],
+            "uncertainty": {"state": "unavailable"},
+        }
+
+    def sales_history(self, store_id, start_date, end_date) -> dict[str, object]:
+        return {
+            "state": "available",
+            "store_id": store_id,
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+            "rows": [{"date": start_date.isoformat(), "sales": 120.0}],
+        }
+
+
+class _FakeEvidenceRuntime:
+    def metadata_scenarios(self, **kwargs) -> dict[str, object]:
+        assert kwargs["dimension"] in {"SchoolHoliday", "horizon", "all"}
+        level = "H1" if kwargs["dimension"] == "horizon" else "1"
+        return {
+            "state": "available",
+            "rows": [
+                {
+                    "level_value": level,
+                    "candidate_id": "global_lightgbm_gbdt_regression_l1",
+                    "mape_percent": 11.2,
+                    "mape_positive_actual_rows": 10,
+                }
+            ],
+        }
+
+    def cross_model_inventory(self, *, family: str | None) -> dict[str, object]:
+        assert family == "synthetic_base"
+        return {
+            "state": "available",
+            "family": family,
+            "paired_comparisons": [
+                {
+                    "candidate_id": "seasonal_naive",
+                    "forecast_minus_mean_cost": -100.0,
+                }
+            ],
+        }
+
+    def monitoring_replay(self) -> dict[str, object]:
+        return {
+            "state": "available",
+            "dates": ["2015-07-02", "2015-07-03"],
+            "store_count": 1115,
+            "performance": [{"mae": 794.3741}],
+            "store_performance": [],
+        }
+
+    def monitoring_store_performance(self, store_id: int) -> dict[str, object]:
+        return {
+            "state": "available",
+            "store_id": store_id,
+            "rows": [{"Store": store_id, "current_mae": 800.0}],
+        }
+
+
+def test_monitoring_replay_summary_and_store_details_are_bounded() -> None:
+    class MonitoringServices:
+        def daily_interval_coverage(self):
+            return {"state": "available", "fit_id": "B", "coverage": 0.91}
+
+    runtime = _FakeEvidenceRuntime()
+    client = TestClient(create_app(MonitoringServices(), evidence_runtime=runtime))
+
+    summary = client.get("/api/v1/monitoring/replay")
+    details = client.get("/api/v1/monitoring/replay/stores", params={"store_id": 1})
+
+    assert summary.status_code == 200
+    assert summary.json()["store_count"] == 1115
+    assert summary.json()["performance"] == [{"mae": 794.3741}]
+    assert summary.json()["store_performance"] == []
+    assert details.status_code == 200
+    assert details.json()["store_id"] == 1
+    assert details.json()["rows"] == [{"Store": 1, "current_mae": 800.0}]
+    assert len(summary.content) < 4_500_000
+    assert len(details.content) < 4_500_000
+
+    invalid = client.get("/api/v1/monitoring/replay/stores", params={"store_id": 1116})
+    assert invalid.status_code == 422
+
+
+def test_metadata_scenarios_exposes_mape_as_percent_points(fixture_store: FixtureStore) -> None:
+    application = create_app(
+        ApplicationServices(fixture_store.reader()), evidence_runtime=_FakeEvidenceRuntime()
+    )
+    with TestClient(application) as client:
+        response = client.get(
+            "/api/v1/eda/metadata-scenarios",
+            params={"dimension": "SchoolHoliday", "scope": "pooled"},
+        )
+
+    assert response.status_code == 200
+    assert response.json()["rows"][0]["mape_percent"] == 11.2
+    assert response.json()["rows"][0]["mape_positive_actual_rows"] == 10
+
+
+def test_horizon_scenario_accepts_and_exposes_mape(fixture_store: FixtureStore) -> None:
+    application = create_app(
+        ApplicationServices(fixture_store.reader()), evidence_runtime=_FakeEvidenceRuntime()
+    )
+    with TestClient(application) as client:
+        response = client.get(
+            "/api/v1/eda/metadata-scenarios",
+            params={"dimension": "horizon", "scope": "pooled", "horizon": 1},
+        )
+
+    assert response.status_code == 200
+    row = response.json()["rows"][0]
+    assert row["level_value"] == "H1"
+    assert row["mape_percent"] == 11.2
+
+
+def test_cross_model_inventory_route_returns_requested_family(
+    fixture_store: FixtureStore,
+) -> None:
+    application = create_app(
+        ApplicationServices(fixture_store.reader()), evidence_runtime=_FakeEvidenceRuntime()
+    )
+    with TestClient(application) as client:
+        response = client.get(
+            "/api/v1/eda/cross-model-inventory", params={"family": "synthetic_base"}
+        )
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["family"] == "synthetic_base"
+    assert payload["paired_comparisons"][0]["forecast_minus_mean_cost"] == -100.0
+
+
+def test_inference_history_uses_origin_censored_runtime(fixture_store: FixtureStore) -> None:
+    application = create_app(
+        ApplicationServices(fixture_store.reader()), inference_runtime=_FakeInferenceRuntime()
+    )
+    with TestClient(application) as client:
+        response = client.get(
+            "/api/v1/inference/history",
+            params={"store_id": 1, "start_date": "2015-06-18", "end_date": "2015-06-19"},
+        )
+
+    assert response.status_code == 200
+    assert response.json()["rows"][0]["sales"] == 120.0
+    assert "Customers" not in response.text
+
+
+def test_on_demand_forecast_executes_injected_runtime(fixture_store: FixtureStore) -> None:
+    application = create_app(
+        ApplicationServices(fixture_store.reader()), inference_runtime=_FakeInferenceRuntime()
+    )
+    with TestClient(application) as client:
+        response = client.post("/api/v1/on-demand/forecast", json=_on_demand_request())
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["mode"] == "on_demand_recursive"
+    assert payload["points"][0]["raw_forecast"] == 100.0
+    assert payload["points"][1]["operational_forecast"] is None
+    assert payload["uncertainty"]["state"] == "unavailable"
+
+
+def test_on_demand_forecast_rejects_out_of_scope_or_misaligned_inputs(
+    fixture_store: FixtureStore,
+) -> None:
+    application = create_app(
+        ApplicationServices(fixture_store.reader()), inference_runtime=_FakeInferenceRuntime()
+    )
+    invalid_requests = (
+        _on_demand_request(forecast_origin="2015-06-20"),
+        _on_demand_request(horizon_days=3),
+        _on_demand_request(Store=1),
+        _on_demand_request(open_schedule=[True, False]),
+    )
+    with TestClient(application, raise_server_exceptions=False) as client:
+        responses = [
+            client.post("/api/v1/on-demand/forecast", json=request) for request in invalid_requests
+        ]
+
+    assert all(response.status_code == 422 for response in responses)
+    assert all(
+        response.json()["error"]["code"] == "invalid_artifact_request" for response in responses
+    )
+    assert all("detail" not in response.text for response in responses)
+
+
+def test_on_demand_stream_contains_only_backend_emitted_progress(
+    fixture_store: FixtureStore,
+) -> None:
+    application = create_app(
+        ApplicationServices(fixture_store.reader()), inference_runtime=_FakeInferenceRuntime()
+    )
+    with TestClient(application) as client:
+        response = client.post("/api/v1/on-demand/forecast/stream", json=_on_demand_request())
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/x-ndjson")
+    events = [json.loads(line) for line in response.text.splitlines()]
+    names = [event["event"] for event in events]
+    assert names == [
+        "request_validated",
+        "model_loaded",
+        "horizon_completed",
+        "completed",
+        "forecast_result",
+        "stream_completed",
+    ]
+    assert events[-2]["result"]["points"][0]["raw_forecast"] == 100.0
 
 
 def test_catalog_preserves_reader_validation_levels_and_json(fixture_store: FixtureStore) -> None:
@@ -567,7 +941,7 @@ def test_405_preserves_framework_allow_header_without_dispatching_services(
     }
 
 
-def test_response_serialization_is_deterministic_and_documentation_routes_are_off(
+def test_response_serialization_is_deterministic_and_openapi_is_available(
     fixture_store: FixtureStore,
 ) -> None:
     with _client(fixture_store) as client:
@@ -577,6 +951,7 @@ def test_response_serialization_is_deterministic_and_documentation_routes_are_of
         schema = client.get("/openapi.json")
 
     assert first.content == second.content
-    _error_payload(docs, 404, "not_found")
-    _error_payload(schema, 404, "not_found")
+    assert docs.status_code == 200
+    assert schema.status_code == 200
+    assert schema.json()["paths"]["/api/v1/on-demand/forecast"]["post"]
     json.dumps(first.json(), allow_nan=False)

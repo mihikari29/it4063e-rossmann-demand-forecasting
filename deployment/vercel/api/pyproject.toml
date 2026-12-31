@@ -1,0 +1,19 @@
+[project]
+name = "rossmann-demand-forecasting-api"
+version = "0.1.0"
+description = "FastAPI runtime for the public Rossmann development Observatory"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi==0.143.0",
+    "lightgbm==4.7.0",
+    "numpy==2.5.3",
+    "pandas==3.0.6",
+    "pyarrow==24.0.0",
+    "statsmodels==0.15.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.vercel]
+entrypoint = "app.py"

@@ -1215,6 +1215,19 @@ def _markdown_summary(report: DevelopmentScenarioEvidence) -> str:
         return f"{float(value) * scale:.2f}"
 
     pooled = report.metrics.loc[report.metrics["scope"].eq("pooled")].set_index("candidate_id")
+    pooled_coverage = report.coverage.loc[
+        report.coverage["scope"].eq("pooled") & report.coverage["group_key"].eq("all")
+    ].set_index("candidate_id")
+    availability_parts = []
+    for candidate_id in CANDIDATE_IDS:
+        coverage_row = pooled_coverage.loc[candidate_id]
+        availability_parts.append(
+            f"{_CANDIDATE_LABELS[candidate_id]} "
+            f"{int(coverage_row['forecast_available_rows']):,}/"
+            f"{int(coverage_row['forecast_available_denominator_rows']):,} raw; "
+            f"{int(coverage_row['open_label_forecast_available_rows']):,}/"
+            f"{int(coverage_row['open_label_coverage_denominator_rows']):,} eligible"
+        )
     lines = [
         "# Bounded development scenario evidence (WP1-C)",
         "",
@@ -1235,6 +1248,11 @@ def _markdown_summary(report: DevelopmentScenarioEvidence) -> str:
             f"{report.summary['common_store_count']:,}."
         ),
         ("- Forecast origins: 2015-05-22, 2015-06-05, 2015-06-19. Target dates end at 2015-07-03."),
+        (
+            "- Forecast availability: "
+            + "; ".join(availability_parts)
+            + " (raw target keys; eligible open-label keys)."
+        ),
         "",
         "## Pooled common-population metrics",
         "",
@@ -1284,6 +1302,25 @@ def _markdown_summary(report: DevelopmentScenarioEvidence) -> str:
             f"{improvement_parts[0]} and {improvement_parts[1]}. "
             "This summarizes three late-spring Friday origins."
         )
+    origin_rows = report.metrics.loc[
+        report.metrics["scope"].eq("origin")
+        & report.metrics["population"].eq("three_way_common_eligible")
+    ]
+    origin_mae = origin_rows.pivot(index="group_key", columns="candidate_id", values="mae")
+    lightgbm_origin_wins = [
+        group_key
+        for group_key, row in origin_mae.iterrows()
+        if pd.notna(row.get(CANDIDATE_IDS[2]))
+        and all(
+            pd.notna(row.get(candidate_id)) and row[CANDIDATE_IDS[2]] < row[candidate_id]
+            for candidate_id in CANDIDATE_IDS[:2]
+        )
+    ]
+    if len(lightgbm_origin_wins) == len(origin_mae) and lightgbm_origin_wins:
+        comparison_summary += (
+            " On each of the three individual origins, LightGBM also has lower common-row MAE "
+            "than both comparators."
+        )
     lines.extend(
         [
             "",
@@ -1298,22 +1335,47 @@ def _markdown_summary(report: DevelopmentScenarioEvidence) -> str:
             "|---|---:|---:|---:|---:|---:|",
         ]
     )
-    for horizon in (2, 9, 10):
-        details = report.summary["key_horizons"][f"H{horizon}"]
-        unavailable_reasons = details.get("candidate_mae_unavailable_reasons", {})
-        candidate_values = [
-            format_metric(
-                details["candidate_mae"][candidate_id],
-                unavailable_reasons.get(candidate_id),
-            )
-            for candidate_id in CANDIDATE_IDS
-        ]
+    for horizon in (2, 8, 9, 10):
+        details = report.support.loc[
+            report.support["scope"].eq("horizon") & report.support["group_key"].eq(f"H{horizon}")
+        ].iloc[0]
+        horizon_metrics = report.metrics.loc[
+            report.metrics["scope"].eq("horizon")
+            & report.metrics["group_key"].eq(f"H{horizon}")
+            & report.metrics["population"].eq("three_way_common_eligible")
+        ].set_index("candidate_id")
+        key_details = report.summary.get("key_horizons", {}).get(f"H{horizon}")
+        if key_details is not None:
+            unavailable_reasons = key_details.get("candidate_mae_unavailable_reasons", {})
+            candidate_values = [
+                format_metric(
+                    key_details["candidate_mae"][candidate_id],
+                    unavailable_reasons.get(candidate_id),
+                )
+                for candidate_id in CANDIDATE_IDS
+            ]
+        else:
+            candidate_values = []
+            for candidate_id in CANDIDATE_IDS:
+                metric_row = horizon_metrics.loc[candidate_id]
+                unavailable_reason = metric_row["metrics_unavailable_reason"]
+                if pd.isna(metric_row["mae"]) and pd.isna(unavailable_reason):
+                    unavailable_reason = "no_common_rows"
+                candidate_values.append(format_metric(metric_row["mae"], unavailable_reason))
         lines.append(
-            f"| H{horizon} | {details['common_eligible_rows']:,} "
-            f"| {details['distinct_stores']:,} | " + " | ".join(candidate_values) + " |"
+            f"| H{horizon} | {int(details['three_way_common_eligible_rows']):,} "
+            f"| {int(details['common_store_count']):,} | " + " | ".join(candidate_values) + " |"
         )
     lines.extend(
         [
+            "",
+            (
+                "LightGBM leads both comparators on pooled MAE/RMSE/MAPE/WAPE and has lower "
+                "common-row MAE at each of the three origins. Its MAE is higher than both "
+                "comparators at H2 and H9 (97 and 96 rows across 33 and 32 Stores). At H8 it is "
+                "slightly above Holt-Winters, and at H10 it is above Seasonal Naive. The pooled "
+                "result therefore does not hold at every horizon."
+            ),
             "",
             (
                 "The generated CSVs include origin, H1–H14, H1–H7/H8–H14, ISO weekday, and "
@@ -1341,10 +1403,14 @@ def _markdown_summary(report: DevelopmentScenarioEvidence) -> str:
             "## Metadata scenarios",
             "",
             (
-                "Promo, StoreType, Assortment, StateHoliday, and SchoolHoliday are unsupported. "
-                "No independently verified exact-key membership artifact is present in the "
-                "authorized inputs. Prior metadata-group metrics and promotion-causality claims "
-                "are withdrawn from this evidence set."
+                "Promo, StoreType, Assortment, StateHoliday, and SchoolHoliday remain unsupported "
+                "because no independently verified exact-key membership artifact is available. "
+                "The local F03-A authorization did not supply the named-custodian records and "
+                "exact one-use preparation packet required by CC-02; no real membership projection "
+                "was prepared or loaded. WP1 L4 execution and independent Sol 6.1 result review "
+                "remain pending. No subgroup metrics or inferred membership are reported; prior "
+                "metadata-group metrics and promotion-causality claims are withdrawn from this "
+                "evidence set."
             ),
             "",
             "## Phase 7 reconciliation and provenance",

@@ -19,6 +19,12 @@ ENV/
 # Jupyter
 .ipynb_checkpoints/
 
+# Frontend dependencies and build output
+frontend/node_modules/
+tests/browser/node_modules/
+frontend/dist/
+*.tsbuildinfo
+
 # Editors and IDEs
 .vscode/*
 !.vscode/extensions.json

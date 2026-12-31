@@ -144,7 +144,10 @@ and [release contract](docs/PUBLIC_DEMO_RELEASE_CONTRACT.md).
 
 The existing Hugging Face Space is a static portal. Its page and static endpoint returned HTTP 200
 on December 27, 2026. The separately governed FastAPI and interactive Streamlit services remain
-localhost applications pending approved public release. Recorded portal links:
+local canonical applications. A distinct interactive React/FastAPI demonstration uses only
+generated data and a separately trained synthetic model; it does not serve the canonical Rossmann
+application. See the [current synthetic demo guide](reports/deliverables/LIVE_DEMO.md). Recorded
+portal links:
 
 - **Public Space:** [https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting](https://huggingface.co/spaces/hieu-nguyen2208/rossmann-sales-forecasting)
 - **Static endpoint:** [https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space](https://hieu-nguyen2208-rossmann-sales-forecasting.static.hf.space)
@@ -197,22 +200,20 @@ WP5-B release candidate has outstanding independent-review findings and remains 
 implementation. Phase 13 fixture slices are integrated; real final evaluation remains **PLANNED /
 NOT APPROVED**.
 
-### Verified course reporting materials
+<a id="verified-course-reporting-materials"></a>
 
-- [Detailed report (PDF)](reports/deliverables/Rossmann_Demand_Forecasting_Final_Report.pdf)
-- [Presentation (PDF)](reports/deliverables/Rossmann_Demand_Forecasting_Presentation.pdf)
-- [Presentation (PPTX compatibility copy)](reports/deliverables/Rossmann_Demand_Forecasting_Presentation.pptx)
+### Public source and local course submission
 
-The corrected 23-page report and 19-slide deck describe the verified analytical snapshot at
-`46a4420f26040d296ad3ccf6d8f9510b2fc8f56f`. The private course archive and its editable LaTeX
-masters, original evidence and integrity manifest were prepared and verified locally. The archive
-remains pinned to that source revision. The revised report records the contribution shares
-confirmed by all five members (30%, 25%, 15%, 15%, 15%) and distinguishes earlier
-confirmed workstreams from proposed responsibilities. The report and deck disclose limitations,
-AI assistance, and the incomplete public deployment. The group has elected to submit the frozen package with
-disclosed limitations. Instructor compliance remains blocked pending disposition
-of the mandatory live-service and team-authored-code requirements; weather and perishability
-extension fields also remain unimplemented.
+The public GitHub source release contains reusable implementation, tests, dependency locks,
+deployment configuration, the independent synthetic demonstration, and reproduction instructions.
+It does not include the local course archive or runtime artifacts such as raw Rossmann files, the
+canonical model/history/metadata bundle, or saved source-derived outputs. The full course submission
+is maintained separately in the ignored local `submission/final/13.zip`.
+
+The project owner directs the current overall contribution allocation to 20% per member. Historical
+workstreams and proposed responsibility areas remain distinct, and the repository does not record
+a new all-member confirmation. See the [contribution record](docs/TEAM_CONTRIBUTIONS.md) and
+[public source reproduction guide](docs/PUBLIC_SOURCE_REPRODUCIBILITY.md).
 
 Development is frozen. Metadata scenario membership, independent WP1/WP4 acceptance, unavailable
 original STL outputs, protected final evaluation and release gates remain open. Current services
