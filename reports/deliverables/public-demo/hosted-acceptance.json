@@ -1,0 +1,109 @@
+{
+  "schema_version": "hosted-public-demo-acceptance-v1",
+  "tested_at": "2026-12-30T20:04:52.597Z",
+  "frontend_url": "https://rossmann-demand-forecasting-fronten.vercel.app",
+  "api_url": "https://rossmann-demand-forecasting-api.vercel.app",
+  "profile_id": "independent-synthetic-lightgbm-v1",
+  "model_id": "independent-synthetic-lightgbm-0edfa32078b5",
+  "deployment": {
+    "release_id": "public-independent-demo-f30da9fd2419",
+    "code_revision": "e3d68ad",
+    "profile_manifest_sha256": "f1d10f874dfea5103d2aa8dc40d8c08a45ce2c29bec0666862d7c6c220accbb9",
+    "api_deployment_id": "dpl_GoSUnFzp9YrFQDchSbFKA1BPhW19",
+    "frontend_deployment_id": "dpl_Dm3fr31rihDnT237Bb4GcDp2Y8Vj"
+  },
+  "streamed_inference": {
+    "status": 200,
+    "horizon_events": 14,
+    "chunks": 15,
+    "first_event_ms": 561.5,
+    "duration_ms": 1603.2000000476837
+  },
+  "screenshots": [
+    {
+      "path": "reports/deliverables/public-demo/screenshots/01-overview-desktop.png",
+      "bytes": 121019,
+      "sha256": "443c0e80ce243ee453b13640a44ede3c1a7823c773a9fe7d2fe40b2cc0c3cba9"
+    },
+    {
+      "path": "reports/deliverables/public-demo/screenshots/02-data-desktop.png",
+      "bytes": 110771,
+      "sha256": "d2286edc78f927c21e9e0e4876328c29ef4d422c65274ae35f699953ea9626cc"
+    },
+    {
+      "path": "reports/deliverables/public-demo/screenshots/03-eda-desktop.png",
+      "bytes": 90359,
+      "sha256": "234fc4258b7968078b5f0fe705c0781b612b39baf329220eedc6d1a8f7d23dd9"
+    },
+    {
+      "path": "reports/deliverables/public-demo/screenshots/04-comparison-desktop.png",
+      "bytes": 85584,
+      "sha256": "e68dc7671ef3e1bea32f49a80490e12341049ad692d985b7ffe68c5294248258"
+    },
+    {
+      "path": "reports/deliverables/public-demo/screenshots/05-forecast-desktop.png",
+      "bytes": 144845,
+      "sha256": "cabf49de06270b4b20580b37f3a558ecbba10273d982557f85290aec37f9bf3a"
+    },
+    {
+      "path": "reports/deliverables/public-demo/screenshots/06-inventory-desktop.png",
+      "bytes": 86155,
+      "sha256": "7d70b0ce98ed5ec05d6d552ee9d232a9c5e3a85144f22421e99b24cab71a4b5c"
+    },
+    {
+      "path": "reports/deliverables/public-demo/screenshots/07-monitoring-desktop.png",
+      "bytes": 94169,
+      "sha256": "24d872ba460cc22e950692ef7c130361cef546bb6deac74eaffa8c73bfc9e422"
+    },
+    {
+      "path": "reports/deliverables/public-demo/screenshots/08-overview-mobile.png",
+      "bytes": 100332,
+      "sha256": "9d65014f411d5b83953e113dd349a77bc114ee23480c8a0617f3664f82476112"
+    },
+    {
+      "path": "reports/deliverables/public-demo/screenshots/09-forecast-mobile.png",
+      "bytes": 95621,
+      "sha256": "d21b053ee61404749a0cac77aee0db4c2dfece43abe9f62420257207c3e33a15"
+    }
+  ],
+  "checks": {
+    "api_ready": true,
+    "openapi_available": true,
+    "public_cors_catalog_available": true,
+    "lightgbm_tree_inference_streamed": true,
+    "browser_forecast_progress_reached_h14": true,
+    "browser_forecast_progress_observed_h1": true,
+    "browser_progress_values": [
+      "0 / 14",
+      "1 / 14",
+      "2 / 14",
+      "3 / 14",
+      "4 / 14",
+      "5 / 14",
+      "6 / 14",
+      "7 / 14",
+      "8 / 14",
+      "9 / 14",
+      "10 / 14",
+      "11 / 14",
+      "12 / 14",
+      "13 / 14",
+      "14 / 14"
+    ],
+    "forecast_controls_changed_model_inputs": true,
+    "stale_forecast_cannot_replace_new_store": true,
+    "inventory_recalculated_after_buffer_change": true,
+    "monitoring_replay_selection_changed": true,
+    "mobile_and_desktop_viewports_have_no_page_overflow": true,
+    "console_errors": [],
+    "api_failures": []
+  },
+  "screen_headings": {
+    "Data explorer": "Browse generated store history.",
+    "EDA explorer": "Inspect generated calendar patterns.",
+    "Model comparison": "Review the generated holdout replay.",
+    "Forecast lab": "Run recursive LightGBM inference.",
+    "Inventory simulator": "Recalculate a value-based target.",
+    "Monitoring center": "Replay synthetic validation blocks."
+  }
+}

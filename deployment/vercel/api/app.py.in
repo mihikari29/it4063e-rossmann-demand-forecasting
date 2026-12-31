@@ -1,0 +1,32 @@
+"""Public Vercel entry point for the pinned canonical development profile."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT / "src"
+if str(SOURCE) not in sys.path:
+    sys.path.insert(0, str(SOURCE))
+
+from rossmann_forecasting.app.api import create_app
+from rossmann_forecasting.app.artifacts import _ArtifactReader
+from rossmann_forecasting.app.evidence import LocalEvidenceRuntime
+from rossmann_forecasting.app.inference import LocalInferenceRuntime
+from rossmann_forecasting.app.inventory import LocalInventoryRecalculator
+from rossmann_forecasting.app.services import ApplicationServices
+
+RELEASE_MANIFEST = ROOT / "release" / "public_release_manifest.json"
+RELEASE_MANIFEST_SHA256 = "__RELEASE_MANIFEST_SHA256__"
+
+app = create_app(
+    services=ApplicationServices(_ArtifactReader(root=ROOT)),
+    inference_runtime=LocalInferenceRuntime(
+        root=ROOT,
+        release_manifest_path=RELEASE_MANIFEST,
+        expected_release_manifest_sha256=RELEASE_MANIFEST_SHA256,
+    ),
+    evidence_runtime=LocalEvidenceRuntime(root=ROOT),
+    inventory_recalculator=LocalInventoryRecalculator(root=ROOT),
+)
